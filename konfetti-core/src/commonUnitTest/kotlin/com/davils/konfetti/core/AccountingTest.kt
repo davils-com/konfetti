@@ -31,7 +31,6 @@ import io.kotest.property.arbitrary.boolean
 import io.kotest.property.arbitrary.enum
 import io.kotest.property.arbitrary.int
 import io.kotest.property.checkAll
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.yield
 import kotlin.time.Duration.Companion.hours
 
@@ -42,7 +41,7 @@ private const val MAXIMUM_PUBLICATIONS: Int = 60
 
 private val accounted: TopicKey<DeviceEvent> = TopicKey("inventory.accounted")
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalKotest::class)
+@OptIn(ExperimentalKotest::class)
 class AccountingTest : FunSpec({
     context("every accepted envelope").config(coroutineTestScope = true) {
         test("is settled exactly once by every consumer, whatever the policies") {

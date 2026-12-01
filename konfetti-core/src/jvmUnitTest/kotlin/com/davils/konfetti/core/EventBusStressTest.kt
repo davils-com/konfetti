@@ -39,6 +39,7 @@ import kotlin.time.Duration.Companion.minutes
 
 private const val SENSORS: Int = 64
 private const val READINGS: Int = 500
+private const val TOTAL: Long = SENSORS.toLong() * READINGS
 private const val PARTITIONS: Int = 8
 private const val PUBLISHERS: Int = 8
 private const val ROUNDS: Int = 5
@@ -93,7 +94,6 @@ class EventBusStressTest : FunSpec({
                     bus.drain(1.minutes) shouldBe DrainResult.Completed
                     scope.cancel()
 
-                    val total = (SENSORS * READINGS).toLong()
                     seen.size shouldBe SENSORS
                     val clue = "indexer ${indexer.getOrThrow().metrics}, topic ${bus[Readings.topic].metrics}"
                     seen.forEach { (sensor, sequences) ->
@@ -101,20 +101,20 @@ class EventBusStressTest : FunSpec({
                             sequences shouldContainExactly List(READINGS) { it }
                         }
                     }
-                    indexer.getOrThrow().metrics.settledAll(total)
-                    flaky.getOrThrow().metrics.settledAll(total)
-                    lossy.getOrThrow().metrics.settledAll(total)
-                    bus[Readings.topic].metrics.published shouldBe total
-                    bus[Readings.topic].metrics.dispatched shouldBe total
+                    indexer.getOrThrow().metrics.settledAll()
+                    flaky.getOrThrow().metrics.settledAll()
+                    lossy.getOrThrow().metrics.settledAll()
+                    bus[Readings.topic].metrics.published shouldBe TOTAL
+                    bus[Readings.topic].metrics.dispatched shouldBe TOTAL
                 }
             }
         }
     }
 })
 
-private fun ConsumerMetrics.settledAll(total: Long) {
-    received shouldBe total
-    settled shouldBe total
+private fun ConsumerMetrics.settledAll() {
+    received shouldBe TOTAL
+    settled shouldBe TOTAL
     inFlight shouldBe 0
     queued shouldBe 0
 }

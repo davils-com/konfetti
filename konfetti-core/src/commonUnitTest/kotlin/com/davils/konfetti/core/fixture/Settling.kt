@@ -18,10 +18,8 @@ package com.davils.konfetti.core.fixture
 
 import io.kotest.core.test.TestScope
 import io.kotest.engine.coroutines.testScheduler
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlin.time.Duration.Companion.hours
 
-@OptIn(ExperimentalCoroutinesApi::class)
 internal fun TestScope.settle() {
     testScheduler.advanceTimeBy(1.hours)
     testScheduler.runCurrent()

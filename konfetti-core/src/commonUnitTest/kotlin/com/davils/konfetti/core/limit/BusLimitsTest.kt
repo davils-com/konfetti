@@ -125,7 +125,7 @@ class BusLimitsTest : FunSpec({
                     maximumTopics = 0
                     maximumHeaders = -1
                     maximumHandlingTimeout = Duration.ZERO
-                    maximumRetryDelay = -1.hours
+                    maximumRetryDelay = (-1).hours
                 }
             }
 

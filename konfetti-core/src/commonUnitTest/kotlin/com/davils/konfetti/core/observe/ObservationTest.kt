@@ -67,8 +67,8 @@ class ObservationTest : FunSpec({
         }
 
         test("include one that observes nothing") {
-            BusObserver.None.isObserving shouldBe false
-            BusObserver.None.observe(BusObservation.StateChanged(BusState.Running))
+            BusObserver.isObserving shouldBe false
+            BusObserver.observe(BusObservation.StateChanged(BusState.Running))
         }
 
         test("can be recorded and cleared") {

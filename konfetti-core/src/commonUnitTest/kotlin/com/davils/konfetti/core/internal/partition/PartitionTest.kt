@@ -25,7 +25,6 @@ import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -35,12 +34,11 @@ private const val RENDEZVOUS: Int = 0
 
 private fun handoff(text: String): PartitionHandoff<AuditEvent> = PartitionHandoff(testEnvelope(AuditEvent(text)))
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class PartitionTest : FunSpec({
     context("a send with a stall").config(coroutineTestScope = true) {
         test("is refused as an overflow once the stall passed and no pump took it") {
             val lost = mutableListOf<Envelope<AuditEvent>>()
-            val partition = Partition<AuditEvent>(capacity = RENDEZVOUS) { envelope -> lost += envelope }
+            val partition = Partition(capacity = RENDEZVOUS) { envelope -> lost += envelope }
             val waiting = handoff("waiting")
 
             val sent = backgroundScope.async { partition.send(waiting, stall = 5.seconds) }
@@ -74,7 +72,7 @@ class PartitionTest : FunSpec({
     context("a cancelled partition").config(coroutineTestScope = true) {
         test("counts an accepted handoff it still held as lost exactly once") {
             val lost = mutableListOf<Envelope<AuditEvent>>()
-            val partition = Partition<AuditEvent>(capacity = 1) { envelope -> lost += envelope }
+            val partition = Partition(capacity = 1) { envelope -> lost += envelope }
             val held = handoff("held")
             partition.trySend(held).isSuccess shouldBe true
             held.accept() shouldBe true

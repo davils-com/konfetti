@@ -27,7 +27,6 @@ import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlin.time.Duration
@@ -50,7 +49,6 @@ private fun recordingMailbox(
 
 private fun audit(text: String): Envelope<AuditEvent> = testEnvelope(AuditEvent(text))
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class MailboxTest : FunSpec({
     context("a closed mailbox") {
         test("drops under the reason it was closed for, whatever its policy") {
