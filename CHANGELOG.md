@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.2 - 2026-12-01
+
+### Changed
+
+- **Built with Kore 2.5.1, Kreate 5.6.3 and Gradle 9.9.3.** The build tools and Kore are the newest released ones;
+  `konfetti-core` and `konfetti-testing` are unchanged from 1.1.1.
+- **`konfetti-core` declares kotlinx-coroutines itself.** Its API takes a `CoroutineScope`, so the dependency no
+  longer reaches consumers only through `kore-core`; the version stays 1.11.0.
+- **The pipeline runs on kotlin-workflow 1.1.4.**
+
 ## 1.1.1 - 2026-11-27
 
 ### Changed
