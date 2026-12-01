@@ -42,7 +42,9 @@ internal class ConsumerRegistry<T : Event>(private val topic: TopicName, retain:
     val retained: Int get() = lock.locked { retention.size }
 
     fun attach(consumer: ConsumerRuntime<T>, running: () -> Boolean): Consumption? = lock.locked {
-        refusalFor(consumer, running()) ?: admit(consumer)
+        val refusal = refusalFor(consumer, running())
+        if (refusal == null) admit(consumer)
+        refusal
     }
 
     fun release(consumer: ConsumerRuntime<T>) {
@@ -68,11 +70,10 @@ internal class ConsumerRegistry<T : Event>(private val topic: TopicName, retain:
         return Consumption.LimitReached(topic, limit).takeIf { present.size >= limit }
     }
 
-    private fun admit(consumer: ConsumerRuntime<T>): Consumption? {
+    private fun admit(consumer: ConsumerRuntime<T>) {
         if (consumer.start == StartPosition.Retained) {
             retention.snapshot().forEach { retained -> consumer.workers.preload(retained.partition, retained.envelope) }
         }
         attached.store(attached.load() + consumer)
-        return null
     }
 }

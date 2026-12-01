@@ -178,7 +178,7 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
     private fun orderingKeyOf(event: T): KeyResult? {
         val by = runtime.configuration.orderBy ?: return KeyResult(null)
         val text = contained { by(event) }.getOrNull()
-        val isValid = text != null && text.isNotEmpty() && text.length <= environment.limits.maximumOrderingKeyLength
+        val isValid = !text.isNullOrEmpty() && text.length <= environment.limits.maximumOrderingKeyLength
         return text.takeIf { isValid }?.let { valid -> KeyResult(OrderingKey(valid)) }
     }
 

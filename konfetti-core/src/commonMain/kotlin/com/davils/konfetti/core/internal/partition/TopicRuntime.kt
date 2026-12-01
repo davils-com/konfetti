@@ -74,7 +74,7 @@ internal class TopicRuntime<T : Event>(
     private val rotation = AtomicInt(0)
     private val settled = CompletableDeferred<Unit>()
     private val partitions = List(configuration.partitions) {
-        Partition<T>(configuration.bufferCapacity, ::lostBeforeDispatch)
+        Partition(configuration.bufferCapacity, ::lostBeforeDispatch)
     }
     private val pumps = partitions.mapIndexed { index, partition ->
         partition.start(scope) { envelope -> dispatch(index, envelope) }

@@ -85,7 +85,9 @@ public class Emitter<E : Event>(
     public fun emit(event: () -> E): Boolean {
         if (!hasConsumers) return false
         val built = contained(event)
-        return built.fold(onSuccess = ::send, onFailure = { rejectedOnce() })
+        val isSent = built.fold(onSuccess = ::send, onFailure = { false })
+        if (built.isFailure) countRejection()
+        return isSent
     }
 
     /**
@@ -99,13 +101,12 @@ public class Emitter<E : Event>(
         val target = topic ?: return false
         val result = contained { target.offer(event) }.getOrNull()
         val isPublished = result is PublishResult.Published
-        if (!isPublished) rejectedOnce()
+        if (!isPublished) countRejection()
         return isPublished
     }
 
-    private fun rejectedOnce(): Boolean {
+    private fun countRejection() {
         rejectedCount.addAndFetch(1L)
-        return false
     }
 
     /**
