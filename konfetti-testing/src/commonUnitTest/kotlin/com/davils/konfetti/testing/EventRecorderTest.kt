@@ -23,14 +23,12 @@ import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 
 private const val FIRST: String = "first"
 private const val SECOND: String = "second"
 private const val RECORDED: Int = 5
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class EventRecorderTest : FunSpec({
     context("a recorder").config(coroutineTestScope = true) {
         test("keeps envelopes and payloads in the order they arrived") {
