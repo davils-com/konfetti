@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.3 - 2026-12-01
+
+### Changed
+
+- **Built with Kore 2.5.2.** The API and the behaviour of `konfetti-core` and `konfetti-testing` are unchanged from
+  1.1.2.
+- **The code is free of IDE inspection warnings.** Internal steps that returned a constant return nothing, the ordering
+  key is checked with `isNullOrEmpty`, and the tests and the build scripts lose redundant opt-ins, type arguments and
+  suppressions.
+
 ## 1.1.2 - 2026-12-01
 
 ### Changed
