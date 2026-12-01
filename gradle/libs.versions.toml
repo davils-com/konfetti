@@ -1,7 +1,7 @@
 [versions]
 kotlin = "2.4.21"
 kreate = "5.6.3"
-kore = "2.5.1"
+kore = "2.5.2"
 coroutines = "1.11.0"
 
 # classpath patches to fix vulnerabilities
