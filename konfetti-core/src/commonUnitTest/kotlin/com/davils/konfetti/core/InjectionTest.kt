@@ -59,6 +59,7 @@ class InjectionTest : FunSpec({
                 isSafeToShow(headers.toString()) shouldBe true
                 isSafeToShow(envelope.toString()) shouldBe true
                 isSafeToShow(HeaderKey.text("note")(text).toString()) shouldBe true
+                isSafeToShow(OrderingKey(text).toString()) shouldBe true
             }
         }
 

@@ -16,4 +16,8 @@
 
 package com.davils.konfetti.core.internal.partition
 
-internal data class SipKey(val first: Long, val second: Long)
+import com.davils.konfetti.core.internal.redacted
+
+internal data class SipKey(val first: Long, val second: Long) {
+    override fun toString(): String = "SipKey($redacted)"
+}

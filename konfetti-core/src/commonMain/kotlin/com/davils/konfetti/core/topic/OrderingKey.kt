@@ -16,8 +16,11 @@
 
 package com.davils.konfetti.core.topic
 
+import com.davils.konfetti.core.internal.shown
 import com.davils.konfetti.core.limit.BusLimits
 import kotlin.jvm.JvmInline
+
+private const val MAX_SHOWN_LENGTH: Int = 64
 
 /**
  * The key that keeps envelopes in order: envelopes of one topic with equal keys go to the same partition and reach
@@ -43,10 +46,11 @@ public value class OrderingKey(public val value: String) {
     }
 
     /**
-     * Returns the key itself.
+     * Shows the key, escaped and shortened to 64 characters, since it may come from an attacker; [value] holds the key
+     * itself.
      *
-     * @return [value].
+     * @return the key as safe text.
      * @since 1.0.0
      */
-    override fun toString(): String = value
+    override fun toString(): String = shown(value, MAX_SHOWN_LENGTH)
 }

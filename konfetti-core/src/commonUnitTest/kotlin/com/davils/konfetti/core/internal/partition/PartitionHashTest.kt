@@ -23,6 +23,7 @@ import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeInRange
 import io.kotest.matchers.ints.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldNotContain
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.int
 import io.kotest.property.arbitrary.long
@@ -53,6 +54,11 @@ private val referenceVectors: List<Pair<String, Long>> = listOf(
 )
 
 class PartitionHashTest : FunSpec({
+    test("the secret of the hash never shows in its text") {
+        referenceKey.toString() shouldNotContain REFERENCE_FIRST.toString()
+        referenceKey.toString() shouldNotContain REFERENCE_SECOND.toString()
+    }
+
     context("SipHash-2-4 matches the reference vectors of its authors for messages of whole characters") {
         withData(nameFn = { vector -> "${vector.first.length * 2} bytes" }, ts = referenceVectors) { (text, hash) ->
             sipHash(key = referenceKey, text = text) shouldBe hash

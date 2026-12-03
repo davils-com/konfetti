@@ -19,4 +19,6 @@ package com.davils.konfetti.core.internal
 import com.davils.konfetti.core.topic.OrderingKey
 import com.davils.konfetti.core.topic.TopicName
 
-internal data class EnvelopeRoute(val topic: TopicName, val orderingKey: OrderingKey?)
+internal data class EnvelopeRoute(val topic: TopicName, val orderingKey: OrderingKey?) {
+    override fun toString(): String = "EnvelopeRoute($topic, ${orderingKey ?: "no key"})"
+}
