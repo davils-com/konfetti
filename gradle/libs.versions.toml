@@ -1,23 +1,31 @@
 [versions]
+# build
 kotlin = "2.4.21"
 kreate = "5.6.3"
+
+# davils
 kore = "2.6.0"
 kheck = "2.0.0"
+
+# kotlinx
 coroutines = "1.11.0"
 
-# classpath patches to fix vulnerabilities
+# classpath patches to fix vulnerabilities, read by konfetti.tool-classpaths through findVersion
+#noinspection UnusedVersionCatalogEntry
 tooling-jackson = "2.23.0"
+#noinspection UnusedVersionCatalogEntry
 tooling-bouncycastle = "1.87"
 
 [libraries]
-# kore
+# kore: the foundation; kore-testing is added to every test suite by konfetti.testing through findLibrary
 kore-core = { module = "com.davils:kore-core", version.ref = "kore" }
+#noinspection UnusedVersionCatalogEntry
 kore-testing = { module = "com.davils:kore-testing", version.ref = "kore" }
 
-# kheck
+# kheck: the logging API only; kheck-core and kheck-testing depend on konfetti-core themselves
 kheck-api = { module = "com.davils:kheck-api", version.ref = "kheck" }
 
-# coroutines
+# coroutines: the partitions, workers and flows of the bus
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
 # actual plugins, but needed as dependencies in build-logic
