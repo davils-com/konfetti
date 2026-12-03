@@ -18,7 +18,7 @@ package com.davils.konfetti.core.header
 
 import com.davils.konfetti.core.internal.header.HeaderTable
 import com.davils.konfetti.core.limit.BusLimits
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 
 /**
  * The headers of an envelope: an immutable set of named, encoded values.
@@ -66,7 +66,7 @@ public class EventHeaders private constructor(private val table: HeaderTable) {
      */
     public operator fun <T : Any> get(key: HeaderKey<T>): T? {
         val text = table.valueOf(key.name) ?: return null
-        return contained { key.codec.decode(text) }.getOrNull()
+        return isolated { key.codec.decode(text) }.getOrNull()
     }
 
     /**

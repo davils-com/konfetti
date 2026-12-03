@@ -52,6 +52,7 @@ internal class ConsumerLifecycle(
     fun watch(ownerScope: CoroutineScope?, detach: () -> Unit) {
         val job = ownerScope?.run { coroutineContext[Job] } ?: return
         owner.store(job.invokeOnCompletion { detach() })
+        if (closing.load() != null) owner.exchange(null)?.dispose()
     }
 
     fun beginDrain() {
@@ -79,7 +80,7 @@ internal class ConsumerLifecycle(
     private fun terminate(next: ConsumerState, reason: DropReason): Boolean {
         if (!closing.compareAndSet(null, reason)) return false
         mutableState.value = next
-        owner.load()?.dispose()
+        owner.exchange(null)?.dispose()
         scope.cancel()
         return true
     }

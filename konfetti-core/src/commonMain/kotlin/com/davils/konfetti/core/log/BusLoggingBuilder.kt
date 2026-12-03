@@ -26,7 +26,9 @@ import com.davils.kore.core.dsl.ValidatingBuilder
  *
  * Everything is safe by default: the logger is [Logger.None], the log shows header names but no values, failures by
  * their type only, and neither ordering keys nor principals. The topic `kheck.logging` is silenced by default, so a bus
- * that carries the telemetry of kheck never logs its own log records again.
+ * that carries the telemetry of kheck never logs its own log records again. A silenced topic keeps its envelopes, its
+ * declaration, its consumers and the failures of observers and interceptors about it out of the log; the dead letters
+ * of its consumers are envelopes of the dead-letter topic and are logged unless that topic is silenced as well.
  *
  * A builder is not thread-safe; it is used once, while the bus is built.
  *

@@ -222,11 +222,15 @@ public class Topic<T : Event> internal constructor(internal val runtime: TopicRu
      */
     public fun events(start: StartPosition = StartPosition.Latest): Flow<Envelope<T>> = channelFlow {
         val position = start
-        val consumption = consume("$FLOW_PREFIX${flows.incrementAndFetch()}") {
-            this.start = position
-            onFailure = FailurePolicy.Skip
-            handle { envelope -> send(envelope) }
+        val attachFlow = {
+            consume("$FLOW_PREFIX${flows.incrementAndFetch()}") {
+                this.start = position
+                onFailure = FailurePolicy.Skip
+                handle { envelope -> send(envelope) }
+            }
         }
+        var consumption = attachFlow()
+        while (consumption is Consumption.Duplicate) consumption = attachFlow()
         consumption.consumerOrNull()?.let { consumer -> awaitClose { consumer.detach() } }
     }
 

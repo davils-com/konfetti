@@ -21,7 +21,7 @@ import com.davils.konfetti.core.EventBus
 import com.davils.konfetti.core.Topic
 import com.davils.konfetti.core.TopicKey
 import com.davils.konfetti.core.topic.TopicBuilder
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
@@ -51,7 +51,7 @@ public class Emitter<E : Event>(
     public val key: TopicKey<E>,
     settings: TopicBuilder<E>.() -> Unit = {},
 ) {
-    private val topic: Topic<E>? = bus?.let { found -> contained { topicOf(found, settings) }.getOrNull() }
+    private val topic: Topic<E>? = bus?.let { found -> isolated { topicOf(found, settings) }.getOrNull() }
     private val rejectedCount: AtomicLong = AtomicLong(0L)
 
     /**
@@ -84,7 +84,7 @@ public class Emitter<E : Event>(
      */
     public fun emit(event: () -> E): Boolean {
         if (!hasConsumers) return false
-        val built = contained(event)
+        val built = isolated(event)
         val isSent = built.fold(onSuccess = ::send, onFailure = { false })
         if (built.isFailure) countRejection()
         return isSent
@@ -99,7 +99,7 @@ public class Emitter<E : Event>(
      */
     public fun send(event: E): Boolean {
         val target = topic ?: return false
-        val result = contained { target.offer(event) }.getOrNull()
+        val result = isolated { target.offer(event) }.getOrNull()
         val isPublished = result is PublishResult.Published
         if (!isPublished) countRejection()
         return isPublished

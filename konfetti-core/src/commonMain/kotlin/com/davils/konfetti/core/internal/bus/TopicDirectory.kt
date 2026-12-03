@@ -52,7 +52,7 @@ internal class TopicDirectory(
                 name = TopicName.DEAD_LETTERS,
                 eventType = DeadLetter::class,
                 partitions = 1,
-                bufferCapacity = DEAD_LETTER_BUFFER,
+                bufferCapacity = minOf(a = DEAD_LETTER_BUFFER, b = environment.limits.maximumBufferCapacity),
                 retain = deadLetterRetention,
                 orderBy = null,
                 limits = environment.limits,
@@ -79,22 +79,29 @@ internal class TopicDirectory(
     fun find(name: TopicName): Topic<*>? = lock.locked { byName[name] }
 
     fun <T : Event> register(configuration: TopicConfiguration<T>): Topic<T> {
-        val topic = Topic(
-            TopicRuntime(configuration = configuration, environment = environment, deadLetters = sink, parent = parent),
-        )
-        lock.locked {
-            byName[configuration.name] = topic
-            declared.store(declared.load() + topic)
-        }
-        environment.logs.bus.topicDeclared(configuration.name)
-        environment.observers.observe { BusObservation.TopicDeclared(configuration.name) }
+        val topic = lock.locked { added(configuration) }
+        announce(configuration.name)
         return topic
     }
 
-    fun <T : Event> claim(configuration: TopicConfiguration<T>, report: ValidationReport): Declaration<T> {
-        val refusal = lock.locked { refusalFor(configuration.name) }
-        if (refusal != null) return refusal.typed()
-        return Declaration.Declared(register(configuration), report)
+    fun <T : Event> claim(configuration: TopicConfiguration<T>, report: ValidationReport): Declaration<T> =
+        lock.locked {
+            val refusal = refusalFor(configuration.name)
+            refusal?.typed() ?: Declaration.Declared(added(configuration), report)
+        }
+
+    fun announce(name: TopicName) {
+        environment.logs.bus.topicDeclared(name)
+        environment.observers.observe { BusObservation.TopicDeclared(name) }
+    }
+
+    private fun <T : Event> added(configuration: TopicConfiguration<T>): Topic<T> {
+        val topic = Topic(
+            TopicRuntime(configuration = configuration, environment = environment, deadLetters = sink, parent = parent),
+        )
+        byName[configuration.name] = topic
+        declared.store(declared.load() + topic)
+        return topic
     }
 
     private fun refusalFor(name: TopicName): Declaration<Event>? {

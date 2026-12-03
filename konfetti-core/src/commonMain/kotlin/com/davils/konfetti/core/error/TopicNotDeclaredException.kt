@@ -24,7 +24,7 @@ private const val MAX_LISTED_TOPICS: Int = 16
  * Thrown by [com.davils.konfetti.core.EventBus.get] for a key whose topic the bus does not carry.
  *
  * @property topic the topic that was asked for.
- * @property declared the topics the bus carries, sorted.
+ * @property declared the topics the bus carries, in the order they were declared.
  * @since 1.0.0
  */
 public class TopicNotDeclaredException internal constructor(

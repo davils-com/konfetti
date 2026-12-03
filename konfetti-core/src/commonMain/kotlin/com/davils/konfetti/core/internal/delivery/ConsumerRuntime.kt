@@ -97,13 +97,19 @@ internal class ConsumerRuntime<T : Event>(
     }
 
     fun detach() {
-        lifecycle.detach()
-        shutdown()
+        try {
+            lifecycle.detach()
+        } finally {
+            shutdown()
+        }
     }
 
     fun closeWith(reason: DropReason) {
-        lifecycle.abort(reason)
-        shutdown()
+        try {
+            lifecycle.abort(reason)
+        } finally {
+            shutdown()
+        }
     }
 
     suspend fun drain(timeout: Duration): DrainResult {
@@ -111,8 +117,18 @@ internal class ConsumerRuntime<T : Event>(
         if (!lifecycle.isDraining()) return DrainResult.AlreadyClosed
         release(this)
         val before = counters.droppedCount
-        val settled = withTimeoutOrNull(timeout) { drainFully() }
-        return concluded(settled, before)
+        var isFinished = false
+        try {
+            val settled = withTimeoutOrNull(timeout) { drainFully() }
+            isFinished = true
+            return concluded(settled, before, timeout)
+        } finally {
+            abandonUnfinished(isFinished)
+        }
+    }
+
+    private fun abandonUnfinished(isFinished: Boolean) {
+        if (!isFinished) closeWith(DropReason.Abandoned)
     }
 
     suspend fun drainFully() {
@@ -122,10 +138,10 @@ internal class ConsumerRuntime<T : Event>(
         detach()
     }
 
-    private suspend fun concluded(settled: Unit?, before: Long): DrainResult {
+    private suspend fun concluded(settled: Unit?, before: Long, timeout: Duration): DrainResult {
         if (settled != null) return DrainResult.Completed
         closeWith(DropReason.Abandoned)
-        workers.join()
+        withTimeoutOrNull(timeout) { workers.join() }
         return DrainResult.TimedOut(counters.droppedCount - before)
     }
 

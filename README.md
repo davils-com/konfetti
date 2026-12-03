@@ -97,12 +97,12 @@ The bus writes to children of the logger, so each category gets its own level in
 
 | Logger | Records |
 |---|---|
-| `<logger>.lifecycle` | State changes (Info), drains (Info, Warn on a timeout), closes (Info, Warn when envelopes were dropped), aborts and the end of the scope (Warn) |
+| `<logger>.lifecycle` | State changes (Info), drains (Info, Warn on a timeout), closes (Info, Warn when envelopes were dropped), aborts, the end of the scope and an entropy other than the secure default (Warn) |
 | `<logger>.topics` | Declared topics (Info) |
 | `<logger>.publish` | Published envelopes (Debug), rejected publications (Warn) |
 | `<logger>.consumers` | Attached and detached consumers (Info), consumers stopped by a failure (Error) |
 | `<logger>.delivery` | Delivered and filtered envelopes (Debug), failed attempts (Warn), retries (Info), skipped and dead-lettered envelopes (Warn), drops (Warn, Info when a consumer was detached or the bus closed) |
-| `<logger>.hooks` | Observers, publish interceptors and entropy that threw (Warn) |
+| `<logger>.hooks` | Observers, publish interceptors, the entropy, the id generator and `orderBy` that threw (Warn) |
 
 Messages are constant sentences; the details are fields. The fields follow the messaging conventions of
 OpenTelemetry where they fit: `messaging.destination.name`, `messaging.message.id`,

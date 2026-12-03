@@ -31,12 +31,16 @@ import com.davils.kore.core.concurrency.OnceFlag
 import com.davils.kore.core.failure.attempted
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.withPrincipal
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration
 
 private const val PROCEEDED_TWICE: String = "A consume interceptor called proceed more than once"
+private const val PROCEEDED_LATE: String = "A consume interceptor called proceed after it returned"
 
 internal class Delivery<T : Event>(
     private val consumer: ConsumerName,
@@ -90,6 +94,7 @@ internal class Delivery<T : Event>(
     }
 
     private suspend fun recover(envelope: Envelope<T>, attempt: Int, cause: Throwable): DeliveryOutcome? {
+        currentCoroutineContext().ensureActive()
         report.failed(envelope, attempt, cause)
         val wait = retryDelay(attempt) ?: return exhausted(envelope, attempt, cause)
         report.retrying(envelope, attempt + 1, wait)
@@ -98,8 +103,11 @@ internal class Delivery<T : Event>(
     }
 
     private suspend fun attempt(envelope: Envelope<T>, number: Int): AttemptResult {
+        val timeout = configuration.recovery.handlingTimeout ?: Duration.INFINITE
         val result = attempted {
-            withContext(HandledEnvelope(envelope, number)) { attributed(envelope.principal) { intercepted(envelope) } }
+            withContext(HandledEnvelope(envelope, number)) {
+                attributed(envelope.principal) { bounded(timeout) { intercepted(envelope) } }
+            }
         }
         return result.getOrElse { failure -> AttemptResult.Failed(failure) }
     }
@@ -107,6 +115,11 @@ internal class Delivery<T : Event>(
     private suspend fun attributed(principal: Principal?, block: suspend () -> AttemptResult): AttemptResult {
         if (principal == null) return block()
         return withPrincipal(principal, replacing = true) { block() }
+    }
+
+    private suspend fun bounded(timeout: Duration, block: suspend () -> AttemptResult): AttemptResult {
+        if (timeout.isInfinite()) return block()
+        return withTimeoutOrNull(timeout) { block() } ?: throw HandlingTimeoutException(consumer, timeout)
     }
 
     private suspend fun intercepted(envelope: Envelope<T>): AttemptResult {
@@ -122,21 +135,22 @@ internal class Delivery<T : Event>(
             return
         }
         val once = OnceFlag()
-        interceptors[index].intercept(envelope, consumer) {
-            check(once.trySet()) { PROCEEDED_TWICE }
-            proceed(index + 1, envelope, action)
+        val returned = OnceFlag()
+        try {
+            interceptors[index].intercept(envelope, consumer) {
+                check(!returned.isSet) { PROCEEDED_LATE }
+                check(once.trySet()) { PROCEEDED_TWICE }
+                proceed(index + 1, envelope, action)
+            }
+        } finally {
+            returned.trySet()
         }
     }
 
     private suspend fun invoke(envelope: Envelope<T>): AttemptResult {
         if (!configuration.accepts(envelope)) return AttemptResult.Filtered
-        handled(envelope, configuration.recovery.handlingTimeout ?: Duration.INFINITE)
+        handler(envelope)
         return AttemptResult.Handled
-    }
-
-    private suspend fun handled(envelope: Envelope<T>, timeout: Duration) {
-        if (timeout.isInfinite()) return handler(envelope)
-        withTimeoutOrNull(timeout) { handler(envelope) } ?: throw HandlingTimeoutException(consumer, timeout)
     }
 
     private fun retryDelay(attempt: Int): Duration? {
@@ -163,11 +177,17 @@ internal class Delivery<T : Event>(
 
     private suspend fun deadLetter(envelope: Envelope<T>, attempts: Int, cause: Throwable): DeliveryOutcome {
         val letter = DeadLetter(original = envelope, consumer = consumer, attempts = attempts, cause = cause)
-        when (deadLetters.accept(letter, envelope)) {
+        currentCoroutineContext().ensureActive()
+        when (stored(letter, envelope)) {
             DeadLetterOutcome.Accepted -> return report.deadLettered(envelope, attempts)
             DeadLetterOutcome.Closed -> lost(envelope, DropReason.Closed)
             DeadLetterOutcome.Overflow -> lost(envelope, DropReason.DeadLetterOverflow)
         }
         return DeliveryOutcome.Continue
+    }
+
+    private suspend fun stored(letter: DeadLetter, envelope: Envelope<T>): DeadLetterOutcome {
+        if (environment.deadLetterStall.isInfinite()) return deadLetters.accept(letter, envelope)
+        return withContext(NonCancellable) { deadLetters.accept(letter, envelope) }
     }
 }

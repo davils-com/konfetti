@@ -24,7 +24,56 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Built with Kore 2.6.0.** The callbacks that do not suspend run inside `isolated` of Kore.
 - **The observers of a bus are notified without building a list per observation.**
+- **The handling timeout of a consumer covers its consume interceptors.**
+  - An interceptor that waits before or after `proceed` can no longer hold a partition beyond the timeout.
+  - `proceed` fails when it is called after its interceptor returned.
+- **`OrderingKey.toString` escapes the key and shortens it to 64 characters.** `value` still holds the key itself.
+- **A drain waits no longer than its caller allows.**
+  - A second `drain` returns within its own timeout and abandons what is left.
+  - After a timeout, the bus or the consumer waits at most as long again for its workers.
+- **A throwing `isObserving` counts in `observerFailures`** and is logged like a throwing observer.
+- **The dead letters hold at most `maximumBufferCapacity` envelopes when the limits of the bus are lower than 64.**
+- **Warning for non-default entropy.** A bus whose entropy is not the secure default logs a warning when it is built.
+
+### Fixed
+
+- **A callback that throws a `CancellationException` is contained like any other failure.** The affected callbacks are
+  observers, `isObserving`, the logger, publish interceptors, the entropy, the id generator, `orderBy`, header codecs
+  and the builder of an `Emitter`. They run inside `isolated` of Kore 2.6.0, which turns such a cancellation into an
+  `IllegalStateException` with the cancellation as its cause. Before, such a callback could:
+  - end a worker in silence and stall its partition and its publishers;
+  - count an envelope as delivered and as dropped;
+  - leave a drain or a close hanging;
+  - throw out of `publish`, `Emitter.emit` and `EventHeaders.get`.
+- **Retained envelopes are dropped as detached or closed, and counted.** This applies to retained envelopes handed to
+  a consumer that ends before its workers run, such as one whose owner had already ended. Before, they stayed received
+  and were never settled.
+- **A consumer attached while its topic closes or drains is closed with it.** It no longer keeps running on a closed
+  topic.
+- **A drain whose caller is cancelled abandons what is left and settles every envelope.**
+  - For the bus, the state is closed and later drains return at once instead of waiting forever.
+  - For a consumer, it is detached.
+- **A drain settles accepted envelopes in a partition whose pump ended with the scope of the bus** before it reports
+  `Completed`.
+- **The count of published envelopes rises before the envelope is handed on,** so a topic never shows more dispatched
+  and dropped envelopes than published ones.
+- **A dead letter that a cancelled worker handed on is reported as dead-lettered, not also as dropped.** A worker that
+  is already cancelled drops the envelope instead of dead-lettering it.
+- **A failure that ends while the worker is cancelled settles the envelope as dropped,** not as skipped or
+  dead-lettered.
+- **A consumer whose owner scope ends no longer keeps its watch handle** after it ended in a race with its attachment.
+- **A drop during a timed-out drain is always reported with `DropReason.Abandoned`.**
+- **`Topic.events` finds a free consumer name** when configuration took the name it would use.
+- **An id generator that throws no longer fails the publication.** The bus falls back to the generator of Kore and logs
+  the failure.
+- **An `orderBy` that throws is logged.**
+- **Observers and the logger no longer run under the lock of the bus when a topic is declared.**
+- **The text of the partition secret is redacted.**
+- **A silenced topic keeps every record about it out of the log:** its declaration, its consumers, and the failures of
+  observers and interceptors.
+- **Silenced topic names are looked up by binary search,** so no set of names can make the lookup slow.
 
 ## 1.1.3 - 2026-12-01
 

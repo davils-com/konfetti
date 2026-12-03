@@ -30,7 +30,7 @@ import com.davils.konfetti.core.publish.Publication
 import com.davils.konfetti.core.publish.PublishResult
 import com.davils.konfetti.core.publish.Rejection
 import com.davils.konfetti.core.topic.OrderingKey
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 import com.davils.kore.core.principal.Principal
 import com.davils.kore.core.principal.currentPrincipal
 import kotlinx.coroutines.channels.ChannelResult
@@ -63,7 +63,9 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
     }
 
     private suspend fun sent(ready: Preparation.Ready<T>, stall: Duration): PublishResult<T> {
+        runtime.counters.countPublished()
         val refusal = transmitted(ready, stall) ?: return accepted(ready.handoff)
+        runtime.counters.uncountPublished()
         return rejected(refusal)
     }
 
@@ -77,7 +79,12 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
     }
 
     private fun acceptUnfinished(handoff: PartitionHandoff<T>, isFinished: Boolean) {
-        if (!isFinished && !handoff.abandon()) accepted(handoff)
+        if (isFinished) return
+        if (handoff.abandon()) {
+            runtime.counters.uncountPublished()
+            return
+        }
+        accepted(handoff)
     }
 
     suspend fun tryPublish(
@@ -109,11 +116,17 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
 
     private fun offered(preparation: Preparation<T>): PublishResult<T> = when (preparation) {
         is Preparation.Refused -> rejected(preparation.reason)
-        is Preparation.Ready -> concluded(preparation.handoff, preparation.partition.trySend(preparation.handoff))
+        is Preparation.Ready -> handedOn(preparation)
+    }
+
+    private fun handedOn(ready: Preparation.Ready<T>): PublishResult<T> {
+        runtime.counters.countPublished()
+        return concluded(ready.handoff, ready.partition.trySend(ready.handoff))
     }
 
     private fun concluded(handoff: PartitionHandoff<T>, result: ChannelResult<Unit>): PublishResult<T> {
         if (result.isSuccess) return accepted(handoff)
+        runtime.counters.uncountPublished()
         return rejected(Rejection.Closed.takeIf { result.isClosed } ?: Rejection.Overflow)
     }
 
@@ -144,7 +157,7 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
         cause: Envelope<Event>?,
         principal: Principal?,
     ): Preparation<T> {
-        val id = environment.identifiers.next()
+        val id = environment.nextId()
         val envelope = Envelope(
             id = id,
             route = EnvelopeRoute(topic = runtime.name, orderingKey = key),
@@ -157,10 +170,10 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
     }
 
     private fun accepted(handoff: PartitionHandoff<T>): PublishResult<T> {
-        runtime.counters.countPublished()
+        val isHandedOn = handoff.accept()
         environment.logs.publish.published(handoff.envelope)
         environment.observers.observe { BusObservation.Published(handoff.envelope) }
-        if (!handoff.accept()) runtime.lostBeforeDispatch(handoff.envelope)
+        if (!isHandedOn) runtime.lostBeforeDispatch(handoff.envelope)
         return PublishResult.Published(handoff.envelope)
     }
 
@@ -179,7 +192,10 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
 
     private fun orderingKeyOf(event: T): KeyResult? {
         val by = runtime.configuration.orderBy ?: return KeyResult(null)
-        val text = contained { by(event) }.getOrNull()
+        val text = isolated { by(event) }.getOrElse { cause ->
+            environment.logs.hooks.orderingKeyFailed(runtime.name, cause)
+            null
+        }
         val isValid = !text.isNullOrEmpty() && text.length <= environment.limits.maximumOrderingKeyLength
         return text.takeIf { isValid }?.let { valid -> KeyResult(OrderingKey(valid)) }
     }

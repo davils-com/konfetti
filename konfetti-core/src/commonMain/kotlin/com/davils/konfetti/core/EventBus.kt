@@ -22,6 +22,7 @@ import com.davils.konfetti.core.error.TopicTypeMismatchException
 import com.davils.konfetti.core.failure.DeadLetter
 import com.davils.konfetti.core.internal.bus.BusEnvironment
 import com.davils.konfetti.core.internal.bus.BusLifecycle
+import com.davils.konfetti.core.internal.bus.SecureEntropy
 import com.davils.konfetti.core.internal.bus.TopicDirectory
 import com.davils.konfetti.core.lifecycle.BusState
 import com.davils.konfetti.core.lifecycle.CloseReport
@@ -68,6 +69,8 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
     private val lifecycle = BusLifecycle(environment, parent, directory)
 
     init {
+        val entropy = configuration.sources.entropy
+        if (entropy !== SecureEntropy) environment.logs.bus.insecureEntropy(entropy)
         configuration.topics.values.forEach { topic -> directory.register(topic.typed()) }
         lifecycle.watch(scope)
     }
@@ -143,7 +146,9 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
         val report = builder.validate()
         if (!report.isValid) return Declaration.Invalid(report)
         val configuration = builder.build()
-        return lifecycle.ifRunning { directory.claim(configuration, report) } ?: Declaration.Closed(key.name)
+        val declaration = lifecycle.ifRunning { directory.claim(configuration, report) } ?: Declaration.Closed(key.name)
+        if (declaration is Declaration.Declared) directory.announce(key.name)
+        return declaration
     }
 
     /**
@@ -164,9 +169,13 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
      * Drains the bus: it takes nothing new, hands every accepted envelope to its consumers topic by topic in the order
      * they were declared and the dead letters last, waits until every consumer settled them, and closes.
      *
-     * A second call waits for the first and returns its result.
+     * A second call waits for the first and returns its result, but no longer than its own [timeout]: then it abandons
+     * what is left for both. A drain whose caller is cancelled abandons what is left and closes the bus, so a later
+     * call returns at once. A handler of the bus must not drain it, since the drain waits for that handler to finish.
      *
-     * @param timeout how long to wait; what is still unsettled then is dropped as abandoned and the bus closes.
+     * @param timeout how long to wait; what is still unsettled then is dropped as abandoned and the bus closes. A
+     * timeout of zero or less abandons everything at once. After the timeout the bus waits at most as long again for
+     * its workers to stop.
      * @return [DrainResult.Completed], [DrainResult.TimedOut] with the abandoned envelopes, or
      * [DrainResult.AlreadyClosed] if the bus was closed before or during the drain.
      * @since 1.0.0

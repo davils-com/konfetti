@@ -89,8 +89,9 @@ public class ConsumerBuilder<T : Event> internal constructor(
 
     /**
      * How long one attempt of the handler may take, positive and at most
-     * [com.davils.konfetti.core.limit.BusLimits.maximumHandlingTimeout], or null for no limit. An attempt that takes
-     * longer is cancelled and fails with a [com.davils.konfetti.core.failure.HandlingTimeoutException].
+     * [com.davils.konfetti.core.limit.BusLimits.maximumHandlingTimeout], or null for no limit. The attempt includes the
+     * consume interceptors of the bus. An attempt that takes longer is cancelled and fails with a
+     * [com.davils.konfetti.core.failure.HandlingTimeoutException].
      *
      * @since 1.0.0
      */

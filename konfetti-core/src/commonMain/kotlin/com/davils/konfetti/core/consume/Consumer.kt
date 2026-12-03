@@ -71,8 +71,11 @@ public class Consumer internal constructor(private val runtime: ConsumerRuntime<
     /**
      * Stops the consumer from receiving and waits until it settled what it received, then detaches it.
      *
+     * A drain whose caller is cancelled abandons what is left and detaches the consumer.
+     *
      * @param timeout how long to wait; what is still unsettled then is dropped with
-     * [com.davils.konfetti.core.observe.DropReason.Abandoned].
+     * [com.davils.konfetti.core.observe.DropReason.Abandoned], and the consumer waits at most as long again for its
+     * workers to stop.
      * @return [DrainResult.Completed], [DrainResult.TimedOut] with the abandoned envelopes, or
      * [DrainResult.AlreadyClosed] if the consumer no longer ran.
      * @since 1.0.0

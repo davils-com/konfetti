@@ -24,9 +24,10 @@ import com.davils.konfetti.core.Event
  *
  * Interceptors nest in the order they were registered, the first one outermost. An interceptor calls [intercept]'s
  * `proceed` at most once to go on to the next interceptor and finally to the predicates and the handler; one that does
- * not call it keeps the envelope from the handler, which counts as filtered. A second call of `proceed` fails the
- * attempt instead of running the handler twice. A failure of an interceptor fails the attempt as a failure of the
- * handler would.
+ * not call it keeps the envelope from the handler, which counts as filtered. A second call of `proceed`, or a call
+ * after [intercept] returned, fails instead of running the handler twice or outside its attempt. A failure of an
+ * interceptor fails the attempt as a failure of the handler would, and the handling timeout of a consumer covers its
+ * interceptors.
  *
  * @since 1.0.0
  */

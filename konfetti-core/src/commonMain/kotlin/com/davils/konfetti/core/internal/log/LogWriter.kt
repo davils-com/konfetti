@@ -24,29 +24,34 @@ import com.davils.konfetti.core.internal.platform.Counter
 import com.davils.konfetti.core.internal.platform.stripedCounter
 import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.topic.TopicName
-import com.davils.kore.core.failure.contained
+import com.davils.kore.core.failure.isolated
 
 internal class LogWriter(val settings: BusLogging) {
-    private val silenced: Set<String> = settings.silenced.toHashSet()
+    private val silenced: List<String> = settings.silenced.sorted()
 
     val failures: Counter = stripedCounter()
 
     fun child(name: String): Logger {
-        val created = contained { settings.logger.child(name) }
+        val created = isolated { settings.logger.child(name) }
         return created.getOrElse {
             failures.increment()
             Logger.None
         }
     }
 
-    fun isSilenced(topic: TopicName): Boolean = topic.value in silenced
+    fun isSilenced(topic: TopicName): Boolean = silenced.binarySearch(topic.value) >= 0
 
-    inline fun write(logger: Logger, level: LogLevel, event: LogEventBuilder.() -> String) {
-        contained { logger.log(level, event) }.onFailure { failures.increment() }
+    inline fun write(logger: Logger, level: LogLevel, crossinline event: LogEventBuilder.() -> String) {
+        isolated { logger.log(level, event) }.onFailure { failures.increment() }
     }
 
-    inline fun writeAbout(topic: TopicName, logger: Logger, level: LogLevel, event: LogEventBuilder.() -> String) {
-        val written = contained {
+    inline fun writeAbout(
+        topic: TopicName,
+        logger: Logger,
+        level: LogLevel,
+        crossinline event: LogEventBuilder.() -> String,
+    ) {
+        val written = isolated {
             val isWanted = logger.isEnabled(level) && !isSilenced(topic)
             if (isWanted) logger.log(level, event)
         }

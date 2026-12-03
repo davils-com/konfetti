@@ -105,8 +105,9 @@ internal class TopicRuntime<T : Event>(
         }
         partitions.forEach { partition -> partition.close() }
         pumps.joinAll()
+        partitions.forEach { partition -> partition.cancel() }
         coroutineScope {
-            registry.consumers.forEach { consumer -> launch { consumer.drainFully() } }
+            registry.closing().forEach { consumer -> launch { consumer.drainFully() } }
         }
         lifecycle.store(BusState.Closed)
         scope.cancel()
@@ -114,10 +115,11 @@ internal class TopicRuntime<T : Event>(
     }
 
     fun abort(reason: DropReason) {
-        if (lifecycle.exchange(BusState.Closed) == BusState.Closed) return
+        if (lifecycle.load() == BusState.Closed) return
         aborting.store(reason)
+        if (lifecycle.exchange(BusState.Closed) == BusState.Closed) return
         partitions.forEach { partition -> partition.cancel() }
-        registry.consumers.forEach { consumer -> consumer.closeWith(reason) }
+        registry.closing().forEach { consumer -> consumer.closeWith(reason) }
         scope.cancel()
         settled.complete(Unit)
     }

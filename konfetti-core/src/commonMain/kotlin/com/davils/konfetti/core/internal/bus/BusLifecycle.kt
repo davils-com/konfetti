@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.AtomicReference
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.time.Duration
@@ -49,6 +50,7 @@ internal class BusLifecycle(
     private val mutableState = MutableStateFlow(BusState.Running)
     private val termination = CompletableDeferred<DrainResult>()
     private val scopeWatch = AtomicReference<DisposableHandle?>(null)
+    private val drainStart = AtomicLong(0)
 
     val state: StateFlow<BusState> = mutableState.asStateFlow()
 
@@ -63,13 +65,16 @@ internal class BusLifecycle(
 
     suspend fun drain(timeout: Duration): DrainResult {
         val isBegun = lock.locked { mutableState.compareAndSet(expect = BusState.Running, update = BusState.Draining) }
-        if (!isBegun) return termination.await()
-        announce(BusState.Draining)
+        if (!isBegun) return awaitTermination(timeout)
         val before = environment.lost
-        val drained = withTimeoutOrNull(timeout) { directory.runtimes.forEach { runtime -> runtime.drain() } }
-        val result = outcome(drained, before)
-        environment.logs.bus.drained(result)
-        termination.complete(result)
+        drainStart.store(before)
+        announce(BusState.Draining)
+        try {
+            val drained = withTimeoutOrNull(timeout) { directory.runtimes.forEach { runtime -> runtime.drain() } }
+            conclude(outcome(drained, before, timeout))
+        } finally {
+            abandonUnfinished(before)
+        }
         return termination.await()
     }
 
@@ -100,13 +105,32 @@ internal class BusLifecycle(
         return true
     }
 
-    private suspend fun outcome(drained: Unit?, before: Long): DrainResult {
+    private suspend fun awaitTermination(timeout: Duration): DrainResult {
+        val concluded = withTimeoutOrNull(timeout) { termination.await() }
+        if (concluded != null) return concluded
+        abort(DropReason.Abandoned)
+        withTimeoutOrNull(timeout) { join() }
+        abandonUnfinished(drainStart.load())
+        return termination.await()
+    }
+
+    private fun abandonUnfinished(before: Long) {
+        if (termination.isCompleted) return
+        abort(DropReason.Abandoned)
+        conclude(DrainResult.TimedOut(environment.lost - before))
+    }
+
+    private fun conclude(result: DrainResult) {
+        if (termination.complete(result)) environment.logs.bus.drained(result)
+    }
+
+    private suspend fun outcome(drained: Unit?, before: Long, timeout: Duration): DrainResult {
         if (drained != null) {
             finish()
             return DrainResult.Completed
         }
         abort(DropReason.Abandoned)
-        join()
+        withTimeoutOrNull(timeout) { join() }
         return DrainResult.TimedOut(environment.lost - before)
     }
 

@@ -83,7 +83,7 @@ class IsolationTest : FunSpec({
     }
 
     context("observers").config(coroutineTestScope = true) {
-        test("whose isObserving throws count as not observing and never disturb the bus") {
+        test("whose isObserving throws count as not observing, are counted and never disturb the bus") {
             val bus = devices { observe(throwingObserver) }
             val consumer = bus[Topics.devices].attach(INDEXER) { handle { } }
 
@@ -91,7 +91,7 @@ class IsolationTest : FunSpec({
             settle()
 
             consumer.metrics.delivered shouldBe 1
-            bus.snapshot().observerFailures shouldBe 0
+            (bus.snapshot().observerFailures > 0) shouldBe true
         }
     }
 

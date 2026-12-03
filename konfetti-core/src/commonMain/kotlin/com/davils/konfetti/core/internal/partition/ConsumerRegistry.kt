@@ -47,6 +47,8 @@ internal class ConsumerRegistry<T : Event>(private val topic: TopicName, retain:
         refusal
     }
 
+    fun closing(): List<ConsumerRuntime<T>> = lock.locked { attached.load() }
+
     fun release(consumer: ConsumerRuntime<T>) {
         lock.locked { attached.store(attached.load() - consumer) }
     }

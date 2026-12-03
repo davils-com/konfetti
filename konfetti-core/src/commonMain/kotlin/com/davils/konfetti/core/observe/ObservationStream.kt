@@ -33,6 +33,8 @@ import kotlinx.coroutines.flow.onSubscription
  * The stream holds the last [capacity] observations for collectors that fall behind and drops the oldest beyond that,
  * so a slow collector never slows the bus. Every collector learns what it missed: [sequenced] numbers the
  * observations and tells each collector how many it missed. While no one collects, the stream observes nothing.
+ * Collect on a dispatcher that dispatches: a collector on an unconfined or immediate dispatcher runs inside the
+ * emission and holds up every publisher and worker that observes at the same time.
  *
  * @property capacity the observations held for collectors that fall behind, between 1 and [MAX_CAPACITY].
  * @constructor Creates a stream that holds [DEFAULT_CAPACITY] observations unless [capacity] says otherwise.

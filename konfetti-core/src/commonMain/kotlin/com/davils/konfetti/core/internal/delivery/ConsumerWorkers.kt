@@ -42,7 +42,12 @@ internal class ConsumerWorkers<T : Event>(
         )
     }
     private val preloaded = List(intake.concurrency) { mutableListOf<Envelope<T>>() }
-    private val jobs = mailboxes.indices.map { index -> scope.launch(start = CoroutineStart.LAZY) { work(index) } }
+    private val handed = IntArray(intake.concurrency)
+    private val jobs = mailboxes.indices.map { index ->
+        val job = scope.launch(start = CoroutineStart.LAZY) { work(index) }
+        job.invokeOnCompletion { settleLeftovers(index) }
+        job
+    }
 
     fun preload(partition: Int, envelope: Envelope<T>) {
         counters.countReceived()
@@ -77,16 +82,19 @@ internal class ConsumerWorkers<T : Event>(
 
     private suspend fun work(index: Int) {
         val preload = preloaded[index]
-        var handed = 0
-        try {
-            while (handed < preload.size) {
-                val envelope = preload[handed]
-                handed += 1
-                deliver(envelope)
-            }
-            mailboxes[index].consume(deliver)
-        } finally {
-            preload.drop(handed).forEach { envelope -> lost(envelope, reason()) }
+        while (handed[index] < preload.size) {
+            val envelope = preload[handed[index]]
+            handed[index] += 1
+            deliver(envelope)
         }
+        mailboxes[index].consume(deliver)
+    }
+
+    private fun settleLeftovers(index: Int) {
+        val preload = preloaded[index]
+        val left = preload.drop(handed[index])
+        preload.clear()
+        left.forEach { envelope -> lost(envelope, reason()) }
+        mailboxes[index].cancel()
     }
 }

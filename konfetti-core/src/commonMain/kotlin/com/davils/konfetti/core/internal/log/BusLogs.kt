@@ -23,6 +23,8 @@ internal class BusLogs(settings: BusLogging) {
 
     val bus: BusLog = BusLog(writer)
 
+    val hooks: HookLog = HookLog(writer)
+
     val publish: PublishLog = PublishLog(writer)
 
     val consumers: ConsumerLog = ConsumerLog(writer)

@@ -64,6 +64,7 @@ private const val SECRET: String = "hunter2"
 private const val HOOK_TYPE: String = "konfetti.hook.type"
 private const val FAILURE_TYPE: String = "konfetti.failure.type"
 private const val CHILDREN: Long = 6
+private const val INSECURE_ENTROPY: String = "The bus does not use the secure entropy of the platform"
 private const val THREE: Long = 3
 
 private val throwingChildren = object : Logger {
@@ -247,7 +248,7 @@ class LoggingSafetyTest : FunSpec({
             }
             settle()
 
-            logger.messages.toSet() shouldBe setOf("A topic was declared", "Published an envelope")
+            logger.messages.toSet() shouldBe setOf(INSECURE_ENTROPY, "A topic was declared", "Published an envelope")
             val values = logger.records.flatMap { record -> record.fields.values }
             values shouldNotContain LogValue.Text(SECRET)
             val shown = logger.of("Published an envelope").map { record -> record.fields["konfetti.headers"] }

@@ -28,7 +28,7 @@ internal class ConsumerLog(private val writer: LogWriter) {
     private val consumers = writer.child("consumers")
 
     fun attached(topic: TopicName, consumer: ConsumerName) {
-        writer.write(consumers, LogLevel.Info) {
+        writer.writeAbout(topic, consumers, LogLevel.Info) {
             topic(topic)
             consumer(consumer)
             ATTACHED
@@ -36,7 +36,7 @@ internal class ConsumerLog(private val writer: LogWriter) {
     }
 
     fun detached(topic: TopicName, consumer: ConsumerName) {
-        writer.write(consumers, LogLevel.Info) {
+        writer.writeAbout(topic, consumers, LogLevel.Info) {
             topic(topic)
             consumer(consumer)
             DETACHED
@@ -44,7 +44,7 @@ internal class ConsumerLog(private val writer: LogWriter) {
     }
 
     fun stopped(topic: TopicName, consumer: ConsumerName, cause: Throwable) {
-        writer.write(consumers, LogLevel.Error) {
+        writer.writeAbout(topic, consumers, LogLevel.Error) {
             topic(topic)
             consumer(consumer)
             failure(cause, writer.settings)

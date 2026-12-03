@@ -21,6 +21,7 @@ import com.davils.kheck.api.Logger
 import com.davils.kheck.api.record.LogValue
 import com.davils.konfetti.core.TopicKey
 import com.davils.konfetti.core.consume.OverflowPolicy
+import com.davils.konfetti.core.eventBus
 import com.davils.konfetti.core.failure.FailurePolicy
 import com.davils.konfetti.core.failure.fixed
 import com.davils.konfetti.core.failure.retry
@@ -42,6 +43,7 @@ import com.davils.konfetti.core.publish.PublishResult
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.kore.core.principal.Principal
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainAll
@@ -59,6 +61,7 @@ private const val DELIVERED: String = "Delivered an envelope"
 private const val FAILED: String = "An attempt to handle an envelope failed"
 private const val DROPPED: String = "Dropped an envelope"
 private const val KHECK: String = "kheck.logging"
+private const val BROKEN: String = "broken"
 private const val CONSUMERS: String = "konfetti.consumers"
 private const val TOPIC: String = "messaging.destination.name"
 private const val CONSUMER: String = "messaging.consumer.group.name"
@@ -204,7 +207,7 @@ class BusLoggingTest : FunSpec({
             }
             bus[Topics.devices].attach(INDEXER) {
                 onFailure = FailurePolicy.Skip
-                handle { throw Broken("broken") }
+                handle { throw Broken(BROKEN) }
             }
 
             bus[Topics.devices].send(DeviceEvent.Registered("r1"))
@@ -219,7 +222,7 @@ class BusLoggingTest : FunSpec({
             val bus = devices { logging { this.logger = logger } }
             bus[Topics.devices].attach(INDEXER) {
                 onFailure = FailurePolicy.Stop
-                handle { throw Broken("broken") }
+                handle { throw Broken(BROKEN) }
             }
 
             bus[Topics.devices].send(DeviceEvent.Registered("r1"))
@@ -310,7 +313,7 @@ class BusLoggingTest : FunSpec({
 
     context("the level of the logger").config(coroutineTestScope = true) {
         test("keeps everything below it out of the log") {
-            val logger = RecordingLogger(threshold = LogLevel.Warn)
+            val logger = RecordingLogger(threshold = LogLevel.Error)
             val bus = devices { logging { this.logger = logger } }
             val recorder = EventRecorder<DeviceEvent>()
             bus[Topics.devices].attach(INDEXER) { handle(recorder::record) }
@@ -357,6 +360,28 @@ class BusLoggingTest : FunSpec({
                 listOf(Topics.devices.name.value)
         }
 
+        test("keep their declarations, consumers and failing observers out of the log") {
+            val logger = RecordingLogger()
+            val bus = devices {
+                logging {
+                    this.logger = logger
+                    silence(Topics.audits)
+                }
+                observe { error("broken observer") }
+                topic(Topics.audits)
+            }
+            val consumer = bus[Topics.audits].attach(INDEXER) {
+                onFailure = FailurePolicy.Stop
+                handle { throw Broken(BROKEN) }
+            }
+
+            bus[Topics.audits].publish(AuditEvent("a"))
+            settle()
+            consumer.detach()
+
+            logger.records.map { record -> record.text(TOPIC) } shouldNotContain Topics.audits.name.value
+        }
+
         test("can be logged again") {
             val logger = RecordingLogger()
             val kheck = TopicKey<AuditEvent>(KHECK)
@@ -391,6 +416,22 @@ class BusLoggingTest : FunSpec({
             val rejected = logger.single("Rejected a publication")
             rejected.level shouldBe LogLevel.Warn
             rejected.text("konfetti.rejection") shouldBe "Closed"
+        }
+    }
+
+    context("the entropy of the bus").config(coroutineTestScope = true) {
+        test("draws a warning when it is not the secure default") {
+            val logger = RecordingLogger()
+            devices { logging { this.logger = logger } }
+
+            logger.single("The bus does not use the secure entropy of the platform").level shouldBe LogLevel.Warn
+        }
+
+        test("draws nothing when it is the secure default") {
+            val logger = RecordingLogger()
+            eventBus(backgroundScope) { logging { this.logger = logger } }
+
+            logger.of("The bus does not use the secure entropy of the platform").shouldBeEmpty()
         }
     }
 

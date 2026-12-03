@@ -56,6 +56,11 @@ internal fun LogEventBuilder.envelope(envelope: Envelope<Event>, settings: BusLo
     headers(envelope.headers, settings.headers)
 }
 
+internal fun LogEventBuilder.hookFailure(hook: Any, cause: Throwable, settings: BusLogging) {
+    field(name = HOOK_TYPE_KEY, value = hook::class.logName)
+    failure(cause, settings)
+}
+
 internal fun LogEventBuilder.failure(cause: Throwable, settings: BusLogging) {
     field(name = FAILURE_TYPE_KEY, value = cause::class.logName)
     if (settings.failures == FailureLogging.Full) cause(cause)

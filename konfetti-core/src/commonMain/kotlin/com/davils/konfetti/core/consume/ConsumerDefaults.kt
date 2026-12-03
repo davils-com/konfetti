@@ -59,7 +59,7 @@ public class ConsumerDefaults internal constructor() {
     public var maximumStall: Duration = Duration.INFINITE
 
     /**
-     * How long one attempt of a handler may take: without limit by default.
+     * How long one attempt of a handler, its consume interceptors included, may take: without limit by default.
      *
      * @since 1.0.0
      */

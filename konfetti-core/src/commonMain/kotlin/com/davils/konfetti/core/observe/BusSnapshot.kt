@@ -19,7 +19,8 @@ package com.davils.konfetti.core.observe
 import com.davils.konfetti.core.lifecycle.BusState
 
 /**
- * The state and counts of a bus, its topics and their consumers at one moment.
+ * The state and counts of a bus, its topics and their consumers, each read once and close together in time: while the
+ * bus works, the parts of a snapshot may stem from slightly different moments.
  *
  * @property state the state of the bus.
  * @property topics every topic in the order it was declared, the dead letters last.

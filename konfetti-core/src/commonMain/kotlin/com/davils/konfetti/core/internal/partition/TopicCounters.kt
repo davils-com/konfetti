@@ -29,6 +29,10 @@ internal class TopicCounters {
         published.increment()
     }
 
+    fun uncountPublished() {
+        published.decrement()
+    }
+
     fun countRejected() {
         rejected.increment()
     }
@@ -42,9 +46,9 @@ internal class TopicCounters {
     }
 
     fun metrics(consumers: Int, retained: Int): TopicMetrics {
-        val accepted = published.sum
         val handedOn = dispatched.sum
         val lost = dropped.sum
+        val accepted = published.sum
         return TopicMetrics(
             published = accepted,
             rejected = rejected.sum,

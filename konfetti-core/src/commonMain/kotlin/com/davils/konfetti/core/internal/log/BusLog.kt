@@ -31,14 +31,11 @@ private const val CLOSED_WITH_LOSS: String = "The bus closed and dropped envelop
 private const val SCOPE_ENDED: String = "The bus closed because its scope ended"
 private const val ABORTED: String = "The bus was aborted"
 private const val TOPIC_DECLARED: String = "A topic was declared"
-private const val OBSERVER_FAILED: String = "An observer of the bus failed"
-private const val INTERCEPTOR_FAILED: String = "A publish interceptor of the bus failed"
-private const val ENTROPY_FAILED: String = "The entropy of the bus failed"
+private const val INSECURE_ENTROPY: String = "The bus does not use the secure entropy of the platform"
 
 internal class BusLog(private val writer: LogWriter) {
     private val lifecycle = writer.child("lifecycle")
     private val topics = writer.child("topics")
-    private val hooks = writer.child("hooks")
 
     fun stateChanged(state: BusState) {
         writer.write(lifecycle, LogLevel.Info) {
@@ -78,34 +75,16 @@ internal class BusLog(private val writer: LogWriter) {
     }
 
     fun topicDeclared(name: TopicName) {
-        writer.write(topics, LogLevel.Info) {
+        writer.writeAbout(name, topics, LogLevel.Info) {
             topic(name)
             TOPIC_DECLARED
         }
     }
 
-    fun observerFailed(observer: Any, cause: Throwable) {
-        writer.write(hooks, LogLevel.Warn) {
-            field(name = HOOK_TYPE_KEY, value = observer::class.logName)
-            failure(cause, writer.settings)
-            OBSERVER_FAILED
-        }
-    }
-
-    fun interceptorFailed(interceptor: Any, topic: TopicName, cause: Throwable) {
-        writer.writeAbout(topic, hooks, LogLevel.Warn) {
-            topic(topic)
-            field(name = HOOK_TYPE_KEY, value = interceptor::class.logName)
-            failure(cause, writer.settings)
-            INTERCEPTOR_FAILED
-        }
-    }
-
-    fun entropyFailed(entropy: Any, cause: Throwable) {
-        writer.write(hooks, LogLevel.Warn) {
+    fun insecureEntropy(entropy: Any) {
+        writer.write(lifecycle, LogLevel.Warn) {
             field(name = HOOK_TYPE_KEY, value = entropy::class.logName)
-            failure(cause, writer.settings)
-            ENTROPY_FAILED
+            INSECURE_ENTROPY
         }
     }
 }
