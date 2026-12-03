@@ -38,7 +38,7 @@ private const val PARTITIONS: Int = 8
 private const val RETAINED: Int = 100
 
 class DocumentationTest : FunSpec({
-    context("the guide in docs/events.md").config(coroutineTestScope = true) {
+    context("a bus set up with every setting").config(coroutineTestScope = true) {
         test("declares, consumes, publishes and drains as it shows") {
             val recorder = EventRecorder<Note>()
             val trace = HeaderKey.text("trace-id")

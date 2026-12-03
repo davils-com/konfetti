@@ -27,7 +27,7 @@ kreate {
             reviewEvery = Duration.ofDays(365)
 
             inventory {
-                includes.set(setOf("*.md", "docs/**", "konfetti-*/src/**"))
+                includes.set(setOf("*.md", "konfetti-*/src/**"))
             }
 
             rfc(9562) {

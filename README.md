@@ -74,8 +74,6 @@ when (val result = bus[devices].publish(DeviceEvent.Registered("r1"))) {
 bus.drain(30.seconds)
 ```
 
-[docs/events.md](docs/events.md) explains the guarantees, the settings and every failure mode.
-
 ## Security
 
 konfetti assumes that events, ordering keys, headers and the text of failures may come from an attacker. Every
