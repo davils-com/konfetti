@@ -61,6 +61,7 @@ internal class ConsumerRuntime<T : Event>(
         topic = topic,
         name = name,
         observers = environment.observers,
+        log = environment.logs.consumers,
         scope = scope,
     )
     private val delivery = Delivery(
@@ -87,6 +88,7 @@ internal class ConsumerRuntime<T : Event>(
 
     fun start() {
         workers.start()
+        environment.logs.consumers.attached(topic, name)
         environment.observers.observe { BusObservation.ConsumerAttached(topic, name) }
     }
 
@@ -142,6 +144,7 @@ internal class ConsumerRuntime<T : Event>(
     private fun lost(envelope: Envelope<T>, reason: DropReason) {
         counters.countDropped()
         environment.recordLoss(reason)
+        environment.logs.delivery.dropped(envelope, name, reason)
         environment.observers.observe { BusObservation.Dropped(envelope, name, reason) }
     }
 }

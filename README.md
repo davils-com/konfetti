@@ -8,7 +8,7 @@ is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `konfetti-core` | `com.davils:konfetti-core` | The bus: topics, partitions, publishing, consumers, mailboxes, retries and backoff, dead letters, headers, interceptors, limits, observations, snapshots and the drain and close lifecycle |
+| `konfetti-core` | `com.davils:konfetti-core` | The bus: topics, partitions, publishing, consumers, mailboxes, retries and backoff, dead letters, headers, interceptors, limits, observations, structured logging through kheck-api, snapshots and the drain and close lifecycle |
 | `konfetti-testing` | `com.davils:konfetti-testing` | A deterministic test bus, envelopes built by hand, seeded entropy and bounded recorders of envelopes and observations |
 
 konfetti is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
@@ -73,6 +73,48 @@ when (val result = bus[devices].publish(DeviceEvent.Registered("r1"))) {
 
 bus.drain(30.seconds)
 ```
+
+## Logging
+
+The bus writes what happens on it as structured records to a [kheck](https://github.com/davils-com/kheck) logger.
+`konfetti-core` depends on `com.davils:kheck-api` alone; the application takes the logger from its own kheck engine.
+Without a `logging` block the bus logs nothing.
+
+```kotlin
+val bus = eventBus(scope) {
+    logging {
+        logger = logging.logger("konfetti")
+        areOrderingKeysLogged = false   // opt-in: konfetti.ordering_key
+        arePrincipalsLogged = false     // opt-in: konfetti.principal
+        headers = HeaderLogging.Names   // None, Names or Values; a sensitive value is always a secret
+        failures = FailureLogging.Type  // Type, or Full for the message and the stack
+        silence(auditTopic)             // never log the envelopes of this topic
+    }
+}
+```
+
+The bus writes to children of the logger, so each category gets its own level in the configuration of kheck:
+
+| Logger | Records |
+|---|---|
+| `<logger>.lifecycle` | State changes (Info), drains (Info, Warn on a timeout), closes (Info, Warn when envelopes were dropped), aborts and the end of the scope (Warn) |
+| `<logger>.topics` | Declared topics (Info) |
+| `<logger>.publish` | Published envelopes (Debug), rejected publications (Warn) |
+| `<logger>.consumers` | Attached and detached consumers (Info), consumers stopped by a failure (Error) |
+| `<logger>.delivery` | Delivered and filtered envelopes (Debug), failed attempts (Warn), retries (Info), skipped and dead-lettered envelopes (Warn), drops (Warn, Info when a consumer was detached or the bus closed) |
+| `<logger>.hooks` | Observers, publish interceptors and entropy that threw (Warn) |
+
+Messages are constant sentences; the details are fields. The fields follow the messaging conventions of
+OpenTelemetry where they fit: `messaging.destination.name`, `messaging.message.id`,
+`messaging.message.conversation_id` and `messaging.consumer.group.name`. The rest are `konfetti.causation_id`,
+`konfetti.occurred_at`, `konfetti.event_type`, `konfetti.attempt`, `konfetti.attempts`, `konfetti.duration`,
+`konfetti.delay`, `konfetti.drop_reason`, `konfetti.rejection`, `konfetti.state`, `konfetti.abandoned`,
+`konfetti.dropped`, `konfetti.failure.type`, `konfetti.hook.type` and `konfetti.headers`.
+
+A payload is never logged, only the name of its type. A disabled level costs one level check and allocates nothing.
+A logger that throws is contained and counted in `BusSnapshot.loggingFailures`. A storm of drops writes one warning
+per envelope; limit it with the sampling of kheck. The topic `kheck.logging` is silenced by default, so a bus that
+carries the telemetry of kheck never logs it again; `unsilence("kheck.logging")` turns that off.
 
 ## Security
 

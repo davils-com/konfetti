@@ -59,6 +59,7 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
         defaults = configuration.defaults,
         limits = configuration.limits,
         deadLetterStall = configuration.deadLetterStall,
+        logging = configuration.logging,
     )
     private val parent = CoroutineScope(
         scope.coroutineContext + SupervisorJob(scope.coroutineContext[Job]) + CoroutineName("konfetti-event-bus"),
@@ -156,6 +157,7 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
         topics = directory.runtimes.map { runtime -> runtime.snapshot() },
         observerFailures = environment.observers.failureCount,
         interceptorFailures = environment.interceptorFailureCount,
+        loggingFailures = environment.logs.failureCount,
     )
 
     /**
@@ -187,7 +189,7 @@ public class EventBus internal constructor(configuration: EventBusConfiguration,
      * @return true if this call closed the bus, false if it was closed already.
      * @since 1.0.0
      */
-    public fun abort(): Boolean = lifecycle.closeNow()
+    public fun abort(): Boolean = lifecycle.abortNow()
 
     /**
      * Shows the bus with its state and the number of its topics.

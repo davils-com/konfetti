@@ -21,6 +21,7 @@ import com.davils.konfetti.core.internal.bus.BusDefaults
 import com.davils.konfetti.core.internal.bus.BusHooks
 import com.davils.konfetti.core.internal.bus.BusSources
 import com.davils.konfetti.core.limit.BusLimits
+import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.topic.TopicConfiguration
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
@@ -42,6 +43,7 @@ public class EventBusConfiguration internal constructor(
     internal val limits: BusLimits,
     internal val hooks: BusHooks,
     internal val sources: BusSources,
+    internal val logging: BusLogging,
     internal val defaults: BusDefaults,
     internal val hasLateTopicDefaults: Boolean,
 ) : Validatable {

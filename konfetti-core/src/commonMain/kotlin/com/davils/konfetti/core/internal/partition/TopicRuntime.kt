@@ -94,6 +94,7 @@ internal class TopicRuntime<T : Event>(
         counters.countDropped()
         val reason = aborting.load()
         environment.recordLoss(reason)
+        environment.logs.delivery.dropped(envelope, consumer = null, reason = reason)
         environment.observers.observe { BusObservation.Dropped(envelope, consumer = null, reason = reason) }
     }
 

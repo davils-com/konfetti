@@ -46,7 +46,12 @@ internal class Delivery<T : Event>(
     private val deadLetters: DeadLetterSink,
     private val lost: (Envelope<T>, DropReason) -> Unit,
 ) {
-    private val report = DeliveryReport(consumer, counters, environment.observers)
+    private val report = DeliveryReport(
+        consumer = consumer,
+        counters = counters,
+        observers = environment.observers,
+        log = environment.logs.delivery,
+    )
     private val handler = configuration.handling.handler
 
     suspend fun deliver(envelope: Envelope<T>, reason: () -> DropReason): DeliveryOutcome {

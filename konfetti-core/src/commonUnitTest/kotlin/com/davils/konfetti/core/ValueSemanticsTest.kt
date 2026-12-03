@@ -223,12 +223,14 @@ class ValueSemanticsTest : FunSpec({
                     topics = listOf(topicSnapshot()),
                     observerFailures = 0,
                     interceptorFailures = 0,
+                    loggingFailures = 0,
                 ),
                 equal = BusSnapshot(
                     state = BusState.Running,
                     topics = listOf(topicSnapshot()),
                     observerFailures = 0,
                     interceptorFailures = 0,
+                    loggingFailures = 0,
                 ),
                 different = listOf(
                     BusSnapshot(
@@ -236,6 +238,14 @@ class ValueSemanticsTest : FunSpec({
                         topics = listOf(topicSnapshot()),
                         observerFailures = 0,
                         interceptorFailures = 0,
+                        loggingFailures = 0,
+                    ),
+                    BusSnapshot(
+                        state = BusState.Running,
+                        topics = listOf(topicSnapshot()),
+                        observerFailures = 0,
+                        interceptorFailures = 0,
+                        loggingFailures = 1,
                     ),
                 ),
             )

@@ -16,12 +16,13 @@
 
 package com.davils.konfetti.core.internal.bus
 
+import com.davils.konfetti.core.internal.log.BusLog
 import com.davils.konfetti.core.internal.platform.stripedCounter
 import com.davils.konfetti.core.observe.BusObservation
 import com.davils.konfetti.core.observe.BusObserver
 import com.davils.kore.core.failure.contained
 
-internal class Observers(private val observers: List<BusObserver>) {
+internal class Observers(private val observers: List<BusObserver>, private val log: BusLog) {
     private val failures = stripedCounter()
 
     val failureCount: Long get() = failures.sum
@@ -34,8 +35,14 @@ internal class Observers(private val observers: List<BusObserver>) {
     }
 
     fun notifyAll(observation: BusObservation) {
-        observers.filter(::wants).forEach { observer ->
-            contained { observer.observe(observation) }.onFailure { failures.increment() }
+        observers.forEach { observer -> notify(observer, observation) }
+    }
+
+    private fun notify(observer: BusObserver, observation: BusObservation) {
+        if (!wants(observer)) return
+        contained { observer.observe(observation) }.onFailure { cause ->
+            failures.increment()
+            log.observerFailed(observer, cause)
         }
     }
 

@@ -158,6 +158,7 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
 
     private fun accepted(handoff: PartitionHandoff<T>): PublishResult<T> {
         runtime.counters.countPublished()
+        environment.logs.publish.published(handoff.envelope)
         environment.observers.observe { BusObservation.Published(handoff.envelope) }
         if (!handoff.accept()) runtime.lostBeforeDispatch(handoff.envelope)
         return PublishResult.Published(handoff.envelope)
@@ -165,6 +166,7 @@ internal class Publisher<T : Event>(private val runtime: TopicRuntime<T>) {
 
     private fun rejected(reason: Rejection): PublishResult<T> {
         runtime.counters.countRejected()
+        environment.logs.publish.rejected(runtime.name, reason)
         environment.observers.observe { BusObservation.Rejected(runtime.name, reason) }
         return PublishResult.Rejected(runtime.name, reason)
     }

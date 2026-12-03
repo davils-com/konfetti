@@ -25,6 +25,8 @@ import com.davils.konfetti.core.internal.bus.BusHooks
 import com.davils.konfetti.core.internal.bus.BusSources
 import com.davils.konfetti.core.internal.bus.SecureEntropy
 import com.davils.konfetti.core.limit.BusLimits
+import com.davils.konfetti.core.log.BusLogging
+import com.davils.konfetti.core.log.BusLoggingBuilder
 import com.davils.konfetti.core.observe.BusObserver
 import com.davils.konfetti.core.publish.PublishInterceptor
 import com.davils.konfetti.core.topic.TopicBuilder
@@ -43,7 +45,7 @@ private const val DEFAULT_DEAD_LETTER_RETENTION: Int = 64
 private val defaultDeadLetterStall: Duration = 10.seconds
 
 /**
- * Builds an event bus: its topics, observers, interceptors, defaults, limits and sources.
+ * Builds an event bus: its topics, observers, logging, interceptors, defaults, limits and sources.
  *
  * @since 1.0.0
  */
@@ -56,6 +58,7 @@ public class EventBusBuilder internal constructor() : ValidatingBuilder<EventBus
     private val topicDefaults = TopicDefaults()
     private val consumerDefaults = ConsumerDefaults()
     private var hasLateTopicDefaults = false
+    private var logSettings: BusLogging = BusLogging.Default
 
     override val subject: String get() = "event bus"
 
@@ -114,6 +117,18 @@ public class EventBusBuilder internal constructor() : ValidatingBuilder<EventBus
      */
     public fun observe(observer: BusObserver) {
         observers += observer
+    }
+
+    /**
+     * Sets how the bus logs to a kheck logger. Without this block the bus logs nothing; a second block is reported as a
+     * duplicate when the bus is built.
+     *
+     * @param block sets the logger and what the log shows.
+     * @since 1.2.0
+     */
+    public fun logging(block: BusLoggingBuilder.() -> Unit) {
+        val built = nested(BusLoggingBuilder(), EventBusConfiguration::logging, block) ?: return
+        logSettings = built
     }
 
     /**
@@ -187,6 +202,7 @@ public class EventBusBuilder internal constructor() : ValidatingBuilder<EventBus
             consumeInterceptors = consumeInterceptors.toList(),
         ),
         sources = BusSources(identifiers = identifiers, timeSource = timeSource, entropy = entropy),
+        logging = logSettings,
         defaults = BusDefaults(topic = topicDefaults.snapshot(), consumer = consumerDefaults.snapshot()),
         hasLateTopicDefaults = hasLateTopicDefaults,
     )

@@ -14,10 +14,12 @@
  * limitations under the License.
  */
 
+@SuppressWarnings({"module", "requires-automatic", "requires-transitive-automatic"})
 module com.davils.konfetti.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
     requires transitive kotlinx.coroutines.core;
+    requires transitive com.davils.kheck.api;
 
     exports com.davils.konfetti.core;
     exports com.davils.konfetti.core.bus;
@@ -27,6 +29,7 @@ module com.davils.konfetti.core {
     exports com.davils.konfetti.core.header;
     exports com.davils.konfetti.core.lifecycle;
     exports com.davils.konfetti.core.limit;
+    exports com.davils.konfetti.core.log;
     exports com.davils.konfetti.core.observe;
     exports com.davils.konfetti.core.publish;
     exports com.davils.konfetti.core.topic;

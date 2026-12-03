@@ -54,7 +54,7 @@ internal class BusLifecycle(
 
     fun watch(scope: CoroutineScope) {
         val job = scope.coroutineContext[Job] ?: return
-        scopeWatch.store(job.invokeOnCompletion { closeNow() })
+        scopeWatch.store(job.invokeOnCompletion { closedBy { environment.logs.bus.scopeEnded() } })
     }
 
     fun <R : Any> ifRunning(block: () -> R): R? = lock.locked {
@@ -67,7 +67,9 @@ internal class BusLifecycle(
         announce(BusState.Draining)
         val before = environment.lost
         val drained = withTimeoutOrNull(timeout) { directory.runtimes.forEach { runtime -> runtime.drain() } }
-        termination.complete(outcome(drained, before))
+        val result = outcome(drained, before)
+        environment.logs.bus.drained(result)
+        termination.complete(result)
         return termination.await()
     }
 
@@ -76,8 +78,12 @@ internal class BusLifecycle(
         val isClosed = closeNow()
         join()
         if (!isClosed) return CloseReport(dropped = 0)
-        return CloseReport(dropped = environment.lost - before)
+        val report = CloseReport(dropped = environment.lost - before)
+        environment.logs.bus.closed(report)
+        return report
     }
+
+    fun abortNow(): Boolean = closedBy { environment.logs.bus.aborted() }
 
     fun closeNow(): Boolean {
         if (!abort(DropReason.Closed)) return false
@@ -121,7 +127,14 @@ internal class BusLifecycle(
         parent.coroutineContext.job.join()
     }
 
+    private inline fun closedBy(announce: () -> Unit): Boolean {
+        val isClosed = closeNow()
+        if (isClosed) announce()
+        return isClosed
+    }
+
     private fun announce(state: BusState) {
+        environment.logs.bus.stateChanged(state)
         environment.observers.observe { BusObservation.StateChanged(state) }
     }
 }

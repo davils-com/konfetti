@@ -19,6 +19,7 @@ package com.davils.konfetti.core.internal.delivery
 import com.davils.konfetti.core.consume.ConsumerName
 import com.davils.konfetti.core.consume.ConsumerState
 import com.davils.konfetti.core.internal.bus.Observers
+import com.davils.konfetti.core.internal.log.ConsumerLog
 import com.davils.konfetti.core.observe.BusObservation
 import com.davils.konfetti.core.observe.DropReason
 import com.davils.konfetti.core.topic.TopicName
@@ -37,6 +38,7 @@ internal class ConsumerLifecycle(
     private val topic: TopicName,
     private val name: ConsumerName,
     private val observers: Observers,
+    private val log: ConsumerLog,
     private val scope: CoroutineScope,
 ) {
     private val closing = AtomicReference<DropReason?>(null)
@@ -59,22 +61,26 @@ internal class ConsumerLifecycle(
     fun isDraining(): Boolean = mutableState.value == ConsumerState.Draining
 
     fun detach() {
-        terminate(ConsumerState.Detached, DropReason.Detached, BusObservation.ConsumerDetached(topic, name))
+        if (!terminate(ConsumerState.Detached, DropReason.Detached)) return
+        log.detached(topic, name)
+        observers.observe { BusObservation.ConsumerDetached(topic, name) }
     }
 
     fun stop(cause: Throwable) {
-        terminate(ConsumerState.Stopped(cause), DropReason.Stopped, BusObservation.ConsumerStopped(topic, name, cause))
+        if (!terminate(ConsumerState.Stopped(cause), DropReason.Stopped)) return
+        log.stopped(topic, name, cause)
+        observers.observe { BusObservation.ConsumerStopped(topic, name, cause) }
     }
 
     fun abort(reason: DropReason) {
-        terminate(ConsumerState.Detached, reason, announcement = null)
+        terminate(ConsumerState.Detached, reason)
     }
 
-    private fun terminate(next: ConsumerState, reason: DropReason, announcement: BusObservation?) {
-        if (!closing.compareAndSet(null, reason)) return
+    private fun terminate(next: ConsumerState, reason: DropReason): Boolean {
+        if (!closing.compareAndSet(null, reason)) return false
         mutableState.value = next
         owner.load()?.dispose()
         scope.cancel()
-        if (announcement != null) observers.observe { announcement }
+        return true
     }
 }

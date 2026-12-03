@@ -86,6 +86,7 @@ internal class TopicDirectory(
             byName[configuration.name] = topic
             declared.store(declared.load() + topic)
         }
+        environment.logs.bus.topicDeclared(configuration.name)
         environment.observers.observe { BusObservation.TopicDeclared(configuration.name) }
         return topic
     }

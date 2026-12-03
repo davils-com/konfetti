@@ -25,6 +25,7 @@ import com.davils.konfetti.core.lifecycle.BusState
  * @property topics every topic in the order it was declared, the dead letters last.
  * @property observerFailures the calls of observers that threw.
  * @property interceptorFailures the calls of publish interceptors that threw.
+ * @property loggingFailures the calls of the logger of the bus that threw; since 1.2.0.
  * @since 1.0.0
  */
 public class BusSnapshot internal constructor(
@@ -32,8 +33,9 @@ public class BusSnapshot internal constructor(
     public val topics: List<TopicSnapshot>,
     public val observerFailures: Long,
     public val interceptorFailures: Long,
+    public val loggingFailures: Long,
 ) {
-    private val fields: List<Any> get() = listOf(state, topics, observerFailures, interceptorFailures)
+    private val fields: List<Any> get() = listOf(state, topics, observerFailures, interceptorFailures, loggingFailures)
 
     /**
      * Tells whether [other] is an equal snapshot.
@@ -59,5 +61,5 @@ public class BusSnapshot internal constructor(
      * @since 1.0.0
      */
     override fun toString(): String = "BusSnapshot(state=$state, topics=$topics, observerFailures=$observerFailures, " +
-        "interceptorFailures=$interceptorFailures)"
+        "interceptorFailures=$interceptorFailures, loggingFailures=$loggingFailures)"
 }

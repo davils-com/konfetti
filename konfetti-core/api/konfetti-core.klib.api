@@ -41,6 +41,29 @@ final enum class com.davils.konfetti.core.lifecycle/BusState : kotlin/Enum<com.d
     final fun values(): kotlin/Array<com.davils.konfetti.core.lifecycle/BusState> // com.davils.konfetti.core.lifecycle/BusState.values|values#static(){}[0]
 }
 
+final enum class com.davils.konfetti.core.log/FailureLogging : kotlin/Enum<com.davils.konfetti.core.log/FailureLogging> { // com.davils.konfetti.core.log/FailureLogging|null[0]
+    enum entry Full // com.davils.konfetti.core.log/FailureLogging.Full|null[0]
+    enum entry Type // com.davils.konfetti.core.log/FailureLogging.Type|null[0]
+
+    final val entries // com.davils.konfetti.core.log/FailureLogging.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.konfetti.core.log/FailureLogging> // com.davils.konfetti.core.log/FailureLogging.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.konfetti.core.log/FailureLogging // com.davils.konfetti.core.log/FailureLogging.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.konfetti.core.log/FailureLogging> // com.davils.konfetti.core.log/FailureLogging.values|values#static(){}[0]
+}
+
+final enum class com.davils.konfetti.core.log/HeaderLogging : kotlin/Enum<com.davils.konfetti.core.log/HeaderLogging> { // com.davils.konfetti.core.log/HeaderLogging|null[0]
+    enum entry Names // com.davils.konfetti.core.log/HeaderLogging.Names|null[0]
+    enum entry None // com.davils.konfetti.core.log/HeaderLogging.None|null[0]
+    enum entry Values // com.davils.konfetti.core.log/HeaderLogging.Values|null[0]
+
+    final val entries // com.davils.konfetti.core.log/HeaderLogging.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<com.davils.konfetti.core.log/HeaderLogging> // com.davils.konfetti.core.log/HeaderLogging.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): com.davils.konfetti.core.log/HeaderLogging // com.davils.konfetti.core.log/HeaderLogging.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<com.davils.konfetti.core.log/HeaderLogging> // com.davils.konfetti.core.log/HeaderLogging.values|values#static(){}[0]
+}
+
 final enum class com.davils.konfetti.core.observe/DropReason : kotlin/Enum<com.davils.konfetti.core.observe/DropReason> { // com.davils.konfetti.core.observe/DropReason|null[0]
     enum entry Abandoned // com.davils.konfetti.core.observe/DropReason.Abandoned|null[0]
     enum entry Closed // com.davils.konfetti.core.observe/DropReason.Closed|null[0]
@@ -709,6 +732,7 @@ final class com.davils.konfetti.core.bus/EventBusBuilder : com.davils.kore.core.
     final fun consumerDefaults(kotlin/Function1<com.davils.konfetti.core.consume/ConsumerDefaults, kotlin/Unit>) // com.davils.konfetti.core.bus/EventBusBuilder.consumerDefaults|consumerDefaults(kotlin.Function1<com.davils.konfetti.core.consume.ConsumerDefaults,kotlin.Unit>){}[0]
     final fun enrich(com.davils.konfetti.core.publish/PublishInterceptor) // com.davils.konfetti.core.bus/EventBusBuilder.enrich|enrich(com.davils.konfetti.core.publish.PublishInterceptor){}[0]
     final fun intercept(com.davils.konfetti.core.consume/ConsumeInterceptor) // com.davils.konfetti.core.bus/EventBusBuilder.intercept|intercept(com.davils.konfetti.core.consume.ConsumeInterceptor){}[0]
+    final fun logging(kotlin/Function1<com.davils.konfetti.core.log/BusLoggingBuilder, kotlin/Unit>) // com.davils.konfetti.core.bus/EventBusBuilder.logging|logging(kotlin.Function1<com.davils.konfetti.core.log.BusLoggingBuilder,kotlin.Unit>){}[0]
     final fun observe(com.davils.konfetti.core.observe/BusObserver) // com.davils.konfetti.core.bus/EventBusBuilder.observe|observe(com.davils.konfetti.core.observe.BusObserver){}[0]
     final fun topicDefaults(kotlin/Function1<com.davils.konfetti.core.topic/TopicDefaults, kotlin/Unit>) // com.davils.konfetti.core.bus/EventBusBuilder.topicDefaults|topicDefaults(kotlin.Function1<com.davils.konfetti.core.topic.TopicDefaults,kotlin.Unit>){}[0]
 }
@@ -924,9 +948,53 @@ final class com.davils.konfetti.core.limit/BusLimitsBuilder : com.davils.kore.co
         final fun <set-maximumTopics>(kotlin/Int) // com.davils.konfetti.core.limit/BusLimitsBuilder.maximumTopics.<set-maximumTopics>|<set-maximumTopics>(kotlin.Int){}[0]
 }
 
+final class com.davils.konfetti.core.log/BusLogging : com.davils.kore.core.validation/Validatable { // com.davils.konfetti.core.log/BusLogging|null[0]
+    final val areOrderingKeysLogged // com.davils.konfetti.core.log/BusLogging.areOrderingKeysLogged|{}areOrderingKeysLogged[0]
+        final fun <get-areOrderingKeysLogged>(): kotlin/Boolean // com.davils.konfetti.core.log/BusLogging.areOrderingKeysLogged.<get-areOrderingKeysLogged>|<get-areOrderingKeysLogged>(){}[0]
+    final val arePrincipalsLogged // com.davils.konfetti.core.log/BusLogging.arePrincipalsLogged|{}arePrincipalsLogged[0]
+        final fun <get-arePrincipalsLogged>(): kotlin/Boolean // com.davils.konfetti.core.log/BusLogging.arePrincipalsLogged.<get-arePrincipalsLogged>|<get-arePrincipalsLogged>(){}[0]
+    final val failures // com.davils.konfetti.core.log/BusLogging.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.konfetti.core.log/FailureLogging // com.davils.konfetti.core.log/BusLogging.failures.<get-failures>|<get-failures>(){}[0]
+    final val headers // com.davils.konfetti.core.log/BusLogging.headers|{}headers[0]
+        final fun <get-headers>(): com.davils.konfetti.core.log/HeaderLogging // com.davils.konfetti.core.log/BusLogging.headers.<get-headers>|<get-headers>(){}[0]
+    final val logger // com.davils.konfetti.core.log/BusLogging.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.konfetti.core.log/BusLogging.logger.<get-logger>|<get-logger>(){}[0]
+    final val silenced // com.davils.konfetti.core.log/BusLogging.silenced|{}silenced[0]
+        final fun <get-silenced>(): kotlin.collections/Set<kotlin/String> // com.davils.konfetti.core.log/BusLogging.silenced.<get-silenced>|<get-silenced>(){}[0]
+
+    final fun (com.davils.kore.core.validation/ValidationScope).validate() // com.davils.konfetti.core.log/BusLogging.validate|validate@com.davils.kore.core.validation.ValidationScope(){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // com.davils.konfetti.core.log/BusLogging.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // com.davils.konfetti.core.log/BusLogging.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // com.davils.konfetti.core.log/BusLogging.toString|toString(){}[0]
+}
+
+final class com.davils.konfetti.core.log/BusLoggingBuilder : com.davils.kore.core.dsl/ValidatingBuilder<com.davils.konfetti.core.log/BusLogging> { // com.davils.konfetti.core.log/BusLoggingBuilder|null[0]
+    final var areOrderingKeysLogged // com.davils.konfetti.core.log/BusLoggingBuilder.areOrderingKeysLogged|{}areOrderingKeysLogged[0]
+        final fun <get-areOrderingKeysLogged>(): kotlin/Boolean // com.davils.konfetti.core.log/BusLoggingBuilder.areOrderingKeysLogged.<get-areOrderingKeysLogged>|<get-areOrderingKeysLogged>(){}[0]
+        final fun <set-areOrderingKeysLogged>(kotlin/Boolean) // com.davils.konfetti.core.log/BusLoggingBuilder.areOrderingKeysLogged.<set-areOrderingKeysLogged>|<set-areOrderingKeysLogged>(kotlin.Boolean){}[0]
+    final var arePrincipalsLogged // com.davils.konfetti.core.log/BusLoggingBuilder.arePrincipalsLogged|{}arePrincipalsLogged[0]
+        final fun <get-arePrincipalsLogged>(): kotlin/Boolean // com.davils.konfetti.core.log/BusLoggingBuilder.arePrincipalsLogged.<get-arePrincipalsLogged>|<get-arePrincipalsLogged>(){}[0]
+        final fun <set-arePrincipalsLogged>(kotlin/Boolean) // com.davils.konfetti.core.log/BusLoggingBuilder.arePrincipalsLogged.<set-arePrincipalsLogged>|<set-arePrincipalsLogged>(kotlin.Boolean){}[0]
+    final var failures // com.davils.konfetti.core.log/BusLoggingBuilder.failures|{}failures[0]
+        final fun <get-failures>(): com.davils.konfetti.core.log/FailureLogging // com.davils.konfetti.core.log/BusLoggingBuilder.failures.<get-failures>|<get-failures>(){}[0]
+        final fun <set-failures>(com.davils.konfetti.core.log/FailureLogging) // com.davils.konfetti.core.log/BusLoggingBuilder.failures.<set-failures>|<set-failures>(com.davils.konfetti.core.log.FailureLogging){}[0]
+    final var headers // com.davils.konfetti.core.log/BusLoggingBuilder.headers|{}headers[0]
+        final fun <get-headers>(): com.davils.konfetti.core.log/HeaderLogging // com.davils.konfetti.core.log/BusLoggingBuilder.headers.<get-headers>|<get-headers>(){}[0]
+        final fun <set-headers>(com.davils.konfetti.core.log/HeaderLogging) // com.davils.konfetti.core.log/BusLoggingBuilder.headers.<set-headers>|<set-headers>(com.davils.konfetti.core.log.HeaderLogging){}[0]
+    final var logger // com.davils.konfetti.core.log/BusLoggingBuilder.logger|{}logger[0]
+        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kheck.api/Logger) // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kheck.api.Logger){}[0]
+
+    final fun silence(com.davils.konfetti.core/TopicKey<*>) // com.davils.konfetti.core.log/BusLoggingBuilder.silence|silence(com.davils.konfetti.core.TopicKey<*>){}[0]
+    final fun silence(kotlin/String) // com.davils.konfetti.core.log/BusLoggingBuilder.silence|silence(kotlin.String){}[0]
+    final fun unsilence(kotlin/String) // com.davils.konfetti.core.log/BusLoggingBuilder.unsilence|unsilence(kotlin.String){}[0]
+}
+
 final class com.davils.konfetti.core.observe/BusSnapshot { // com.davils.konfetti.core.observe/BusSnapshot|null[0]
     final val interceptorFailures // com.davils.konfetti.core.observe/BusSnapshot.interceptorFailures|{}interceptorFailures[0]
         final fun <get-interceptorFailures>(): kotlin/Long // com.davils.konfetti.core.observe/BusSnapshot.interceptorFailures.<get-interceptorFailures>|<get-interceptorFailures>(){}[0]
+    final val loggingFailures // com.davils.konfetti.core.observe/BusSnapshot.loggingFailures|{}loggingFailures[0]
+        final fun <get-loggingFailures>(): kotlin/Long // com.davils.konfetti.core.observe/BusSnapshot.loggingFailures.<get-loggingFailures>|<get-loggingFailures>(){}[0]
     final val observerFailures // com.davils.konfetti.core.observe/BusSnapshot.observerFailures|{}observerFailures[0]
         final fun <get-observerFailures>(): kotlin/Long // com.davils.konfetti.core.observe/BusSnapshot.observerFailures.<get-observerFailures>|<get-observerFailures>(){}[0]
     final val state // com.davils.konfetti.core.observe/BusSnapshot.state|{}state[0]

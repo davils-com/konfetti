@@ -91,6 +91,7 @@ public final class com/davils/konfetti/core/bus/EventBusBuilder : com/davils/kor
 	public final fun getLimits ()Lcom/davils/konfetti/core/limit/BusLimits;
 	public final fun getTimeSource ()Lkotlin/time/TimeSource$WithComparableMarks;
 	public final fun intercept (Lcom/davils/konfetti/core/consume/ConsumeInterceptor;)V
+	public final fun logging (Lkotlin/jvm/functions/Function1;)V
 	public final fun observe (Lcom/davils/konfetti/core/observe/BusObserver;)V
 	public final fun setDeadLetterRetention (I)V
 	public final fun setDeadLetterStall-LRDsOJo (J)V
@@ -560,6 +561,53 @@ public final class com/davils/konfetti/core/limit/BusLimitsDslKt {
 	public static synthetic fun busLimits$default (Lcom/davils/konfetti/core/limit/BusLimits;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/davils/konfetti/core/limit/BusLimits;
 }
 
+public final class com/davils/konfetti/core/log/BusLogging : com/davils/kore/core/validation/Validatable {
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getAreOrderingKeysLogged ()Z
+	public final fun getArePrincipalsLogged ()Z
+	public final fun getFailures ()Lcom/davils/konfetti/core/log/FailureLogging;
+	public final fun getHeaders ()Lcom/davils/konfetti/core/log/HeaderLogging;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun getSilenced ()Ljava/util/Set;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+	public fun validate (Lcom/davils/kore/core/validation/ValidationScope;)V
+}
+
+public final class com/davils/konfetti/core/log/BusLoggingBuilder : com/davils/kore/core/dsl/ValidatingBuilder {
+	public synthetic fun assemble ()Lcom/davils/kore/core/validation/Validatable;
+	public final fun getAreOrderingKeysLogged ()Z
+	public final fun getArePrincipalsLogged ()Z
+	public final fun getFailures ()Lcom/davils/konfetti/core/log/FailureLogging;
+	public final fun getHeaders ()Lcom/davils/konfetti/core/log/HeaderLogging;
+	public final fun getLogger ()Lcom/davils/kheck/api/Logger;
+	public final fun setAreOrderingKeysLogged (Z)V
+	public final fun setArePrincipalsLogged (Z)V
+	public final fun setFailures (Lcom/davils/konfetti/core/log/FailureLogging;)V
+	public final fun setHeaders (Lcom/davils/konfetti/core/log/HeaderLogging;)V
+	public final fun setLogger (Lcom/davils/kheck/api/Logger;)V
+	public final fun silence (Lcom/davils/konfetti/core/TopicKey;)V
+	public final fun silence (Ljava/lang/String;)V
+	public final fun unsilence (Ljava/lang/String;)V
+}
+
+public final class com/davils/konfetti/core/log/FailureLogging : java/lang/Enum {
+	public static final field Full Lcom/davils/konfetti/core/log/FailureLogging;
+	public static final field Type Lcom/davils/konfetti/core/log/FailureLogging;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/konfetti/core/log/FailureLogging;
+	public static fun values ()[Lcom/davils/konfetti/core/log/FailureLogging;
+}
+
+public final class com/davils/konfetti/core/log/HeaderLogging : java/lang/Enum {
+	public static final field Names Lcom/davils/konfetti/core/log/HeaderLogging;
+	public static final field None Lcom/davils/konfetti/core/log/HeaderLogging;
+	public static final field Values Lcom/davils/konfetti/core/log/HeaderLogging;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lcom/davils/konfetti/core/log/HeaderLogging;
+	public static fun values ()[Lcom/davils/konfetti/core/log/HeaderLogging;
+}
+
 public abstract interface class com/davils/konfetti/core/observe/BusObservation {
 }
 
@@ -696,6 +744,7 @@ public final class com/davils/konfetti/core/observe/BusObserver$None : com/davil
 public final class com/davils/konfetti/core/observe/BusSnapshot {
 	public fun equals (Ljava/lang/Object;)Z
 	public final fun getInterceptorFailures ()J
+	public final fun getLoggingFailures ()J
 	public final fun getObserverFailures ()J
 	public final fun getState ()Lcom/davils/konfetti/core/lifecycle/BusState;
 	public final fun getTopics ()Ljava/util/List;

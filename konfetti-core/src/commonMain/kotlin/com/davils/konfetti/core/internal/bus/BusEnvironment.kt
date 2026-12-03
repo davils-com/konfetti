@@ -21,10 +21,12 @@ package com.davils.konfetti.core.internal.bus
 import com.davils.konfetti.core.consume.ConsumeInterceptor
 import com.davils.konfetti.core.header.EventHeaders
 import com.davils.konfetti.core.internal.delivery.ConsumerSettings
+import com.davils.konfetti.core.internal.log.BusLogs
 import com.davils.konfetti.core.internal.partition.SipKey
 import com.davils.konfetti.core.internal.partition.TopicSettings
 import com.davils.konfetti.core.internal.platform.stripedCounter
 import com.davils.konfetti.core.limit.BusLimits
+import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.observe.DropReason
 import com.davils.konfetti.core.publish.Publication
 import com.davils.konfetti.core.publish.PublishInterceptor
@@ -43,12 +45,15 @@ internal class BusEnvironment(
     defaults: BusDefaults,
     val limits: BusLimits,
     val deadLetterStall: Duration,
+    logging: BusLogging,
 ) {
     private val entropy = guard()
     private val losses = stripedCounter()
     private val interceptorFailures = stripedCounter()
 
-    val observers: Observers = Observers(hooks.observers)
+    val logs: BusLogs = BusLogs(logging)
+
+    val observers: Observers = Observers(hooks.observers, logs.bus)
 
     val identifiers: UuidGenerator<UuidV7> get() = sources.identifiers
 
@@ -70,7 +75,10 @@ internal class BusEnvironment(
 
     fun fraction(): Double {
         val drawn = entropy.locked { contained { sources.entropy.nextFraction() } }
-        return drawn.getOrDefault(1.0)
+        return drawn.getOrElse { cause ->
+            logs.bus.entropyFailed(sources.entropy, cause)
+            1.0
+        }
     }
 
     fun recordLoss(reason: DropReason) {
@@ -79,14 +87,18 @@ internal class BusEnvironment(
 
     fun enrich(interceptor: PublishInterceptor, publication: Publication): EventHeaders {
         val enriched = contained { interceptor.enrich(publication) }
-        return enriched.getOrElse {
+        return enriched.getOrElse { cause ->
             interceptorFailures.increment()
+            logs.bus.interceptorFailed(interceptor, publication.topic, cause)
             publication.headers
         }
     }
 
     private fun secretBits(): Long {
         val drawn = entropy.locked { contained { sources.entropy.nextLong() } }
-        return drawn.getOrElse { SecureEntropy.nextLong() }
+        return drawn.getOrElse { cause ->
+            logs.bus.entropyFailed(sources.entropy, cause)
+            SecureEntropy.nextLong()
+        }
     }
 }

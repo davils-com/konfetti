@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.2.0 - 2026-12-03
+
+### Added
+
+- **Structured logging through kheck.** `konfetti-core` depends on `com.davils:kheck-api` 2.0.0 and writes what
+  happens on a bus to the kheck `Logger` set in the new `logging` block of the bus builder. The records go to the
+  children `lifecycle`, `topics`, `publish`, `consumers`, `delivery` and `hooks`, at the levels an operator acts on.
+  They have constant messages and fields that follow the messaging conventions of OpenTelemetry. A disabled level
+  costs one check and allocates nothing.
+- **Safe by default.** `BusLoggingBuilder`, `BusLogging`, `HeaderLogging` and `FailureLogging` in the new package
+  `com.davils.konfetti.core.log`.
+  - Payloads are never logged.
+  - Ordering keys, principals, header values and the messages of failures are logged only on request.
+  - A sensitive header is always a secret.
+  - The topic `kheck.logging` is silenced by default, so the telemetry of kheck never loops back into the log.
+- **`BusSnapshot.loggingFailures`.** It counts the calls of the logger that threw; they never disturb the bus.
+
+### Changed
+
+- **The observers of a bus are notified without building a list per observation.**
+
 ## 1.1.3 - 2026-12-01
 
 ### Changed
