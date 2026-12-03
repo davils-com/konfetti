@@ -4,7 +4,7 @@ kotlin = "2.4.21"
 kreate = "5.6.3"
 
 # davils
-kore = "2.6.0"
+kore = "3.0.0"
 kheck = "2.0.0"
 
 # kotlinx
