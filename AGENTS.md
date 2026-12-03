@@ -14,7 +14,8 @@ infrastructure, with security and correctness first.
 | `konfetti-testing` | `com.davils:konfetti-testing` | Test support: a deterministic bus, envelopes built by hand, seeded entropy and bounded recorders |
 | `build-logic` | - | One convention plugin per concern, composed by `konfetti.kotlin-library` for the modules and `konfetti.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
-`konfetti-core` builds on `com.davils:kore-core`, `konfetti-testing` on `konfetti-core` and `com.davils:kore-testing`.
+`konfetti-core` builds on `com.davils:kore-core` and `com.davils:kheck-api`, `konfetti-testing` on `konfetti-core` and
+`com.davils:kore-testing`.
 The code is ported from the event library of an internal Davils project and hardened on the way.
 
 The root package of a module is `com.davils.konfetti.<module without konfetti->`, such as `com.davils.konfetti.core`,
@@ -72,8 +73,20 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   experimental API never appears in a public signature.
 - **Nothing global.** No mutable singletons, no static configuration, no global caches, no threads or timers of the
   library's own.
-- **No logging.** konfetti has no logger, no log observer and no log types. Telemetry runs only through `BusObserver`
-  and `ObservationStream`; an application maps observations to its own logs.
+- **Logging through kheck-api only.** The bus logs to the kheck `Logger` of the `logging` block, `Logger.None` by
+  default.
+  - konfetti depends on `kheck-api` alone, never on `kheck-core` or `kheck-testing`: both depend on a released
+    `konfetti-core`. Tests use the `RecordingLogger` fixture.
+  - The internal `log` classes of `internal/log` are the only callers of the logger. They make their child loggers
+    once per bus.
+  - Every call goes through the inline functions of kheck, so a disabled level never builds a record. Every call runs
+    inside `writer.write` or `writer.writeAbout`, which contain and count the failures of the logger.
+  - Messages are constant sentences and never interpolated. Field keys come from `LogKeys.kt`; enums are written by
+    name.
+  - Payloads are never logged, only the name of their type. Ordering keys, principals, header values and the messages
+    of failures appear only on opt-in. Sensitive header values are always `secret()`.
+  - A new observation or a new failure of foreign code gets its log record and a test of its level, logger and fields.
+  - `LoggingCostTest` keeps the disabled path free of allocations.
 
 ## Event rules
 
@@ -87,8 +100,8 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   when it is cancelled while a receiver takes one, so partitions and mailboxes track what they hold and settle what is
   left after a cancel themselves. Handoffs move through atomic states with compare-and-set and exchange; a state is
   never read and written in two separate steps.
-- **Foreign code is contained.** Handlers, predicates, interceptors, observers, `isObserving`, codecs, `orderBy` and
-  the entropy run inside `contained` or `attempted` of Kore. A failure of a callback never escapes into a publisher, a
+- **Foreign code is contained.** Handlers, predicates, interceptors, observers, `isObserving`, codecs, `orderBy`, the
+  entropy and the logger run inside `contained` or `attempted` of Kore. A failure of a callback never escapes into a publisher, a
   worker or the lifecycle; it becomes a failed attempt, a rejection, a counted failure or a fallback.
 - **Nothing blocks without a bound the caller chose.** Backpressure waits for room as long as `maximumStall` allows;
   dead letters wait at most the dead-letter stall of the bus. Retries keep the order of a partition by delaying its
@@ -158,7 +171,8 @@ caller fails closed.
   | `konfetti.license-header` | The license header check |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains and of Kore may be added when they
-  are needed; every other dependency needs the approval of a maintainer.
+  are needed, and `kheck-api` is the one logging dependency; every other dependency needs the approval of a
+  maintainer.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:
 
