@@ -35,8 +35,8 @@ dependencyResolutionManagement {
 ```kotlin
 // build.gradle.kts
 dependencies {
-    implementation("com.davils:konfetti-core:1.1.3")
-    testImplementation("com.davils:konfetti-testing:1.1.3")
+    implementation("com.davils:konfetti-core:1.2.0")
+    testImplementation("com.davils:konfetti-testing:1.2.0")
 }
 ```
 
