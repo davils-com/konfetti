@@ -101,8 +101,10 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   left after a cancel themselves. Handoffs move through atomic states with compare-and-set and exchange; a state is
   never read and written in two separate steps.
 - **Foreign code is contained.** Handlers, predicates, interceptors, observers, `isObserving`, codecs, `orderBy`, the
-  entropy and the logger run inside `contained` or `attempted` of Kore. A failure of a callback never escapes into a publisher, a
-  worker or the lifecycle; it becomes a failed attempt, a rejection, a counted failure or a fallback.
+  entropy, the id generator and the logger run inside Kore: suspending callbacks inside `attempted`, the others inside
+  `isolated`, never `contained`, which lets a `CancellationException` through. A failure of a callback never escapes
+  into a publisher, a worker or the lifecycle; it becomes a failed attempt, a rejection, a counted failure or a
+  fallback.
 - **Nothing blocks without a bound the caller chose.** Backpressure waits for room as long as `maximumStall` allows;
   dead letters wait at most the dead-letter stall of the bus. Retries keep the order of a partition by delaying its
   worker.
