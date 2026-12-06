@@ -15,7 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `com.davils.kore.kheck` transitively instead of `com.davils.kheck.api`. The records, levels, fields and the topic
   `kheck.logging` that is silenced by default are those of 1.2.1.
 - **konfetti builds on Kore 3.2.0.**
-- **konfetti takes part in local development with Kreate 5.7.0.** A build of Kore or kheck installed with
+- **konfetti takes part in local development with Kreate 5.7.1.** A build of Kore or kheck installed with
   `kreateLocalPublish` on the same machine replaces the release; the pipeline runs kotlin-workflow 1.2.2, which
   removes the trust rule for local builds before every CI build.
 
