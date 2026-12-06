@@ -16,9 +16,6 @@
 
 package com.davils.konfetti.core.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.record.LogValue
 import com.davils.konfetti.core.TopicKey
 import com.davils.konfetti.core.consume.OverflowPolicy
 import com.davils.konfetti.core.eventBus
@@ -42,6 +39,9 @@ import com.davils.konfetti.core.publish.Attribution
 import com.davils.konfetti.core.publish.PublishResult
 import com.davils.konfetti.testing.EventRecorder
 import com.davils.kore.core.principal.Principal
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.record.LogValue
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler

@@ -16,15 +16,15 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.log
-import com.davils.kheck.api.record.LogEventBuilder
 import com.davils.konfetti.core.internal.platform.Counter
 import com.davils.konfetti.core.internal.platform.stripedCounter
 import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.topic.TopicName
 import com.davils.kore.core.failure.isolated
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.log
+import com.davils.kore.kheck.record.LogEventBuilder
 
 internal class LogWriter(val settings: BusLogging) {
     private val silenced: List<String> = settings.silenced.sorted()

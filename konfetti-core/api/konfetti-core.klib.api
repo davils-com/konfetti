@@ -958,7 +958,7 @@ final class com.davils.konfetti.core.log/BusLogging : com.davils.kore.core.valid
     final val headers // com.davils.konfetti.core.log/BusLogging.headers|{}headers[0]
         final fun <get-headers>(): com.davils.konfetti.core.log/HeaderLogging // com.davils.konfetti.core.log/BusLogging.headers.<get-headers>|<get-headers>(){}[0]
     final val logger // com.davils.konfetti.core.log/BusLogging.logger|{}logger[0]
-        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.konfetti.core.log/BusLogging.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.konfetti.core.log/BusLogging.logger.<get-logger>|<get-logger>(){}[0]
     final val silenced // com.davils.konfetti.core.log/BusLogging.silenced|{}silenced[0]
         final fun <get-silenced>(): kotlin.collections/Set<kotlin/String> // com.davils.konfetti.core.log/BusLogging.silenced.<get-silenced>|<get-silenced>(){}[0]
 
@@ -982,8 +982,8 @@ final class com.davils.konfetti.core.log/BusLoggingBuilder : com.davils.kore.cor
         final fun <get-headers>(): com.davils.konfetti.core.log/HeaderLogging // com.davils.konfetti.core.log/BusLoggingBuilder.headers.<get-headers>|<get-headers>(){}[0]
         final fun <set-headers>(com.davils.konfetti.core.log/HeaderLogging) // com.davils.konfetti.core.log/BusLoggingBuilder.headers.<set-headers>|<set-headers>(com.davils.konfetti.core.log.HeaderLogging){}[0]
     final var logger // com.davils.konfetti.core.log/BusLoggingBuilder.logger|{}logger[0]
-        final fun <get-logger>(): com.davils.kheck.api/Logger // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
-        final fun <set-logger>(com.davils.kheck.api/Logger) // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kheck.api.Logger){}[0]
+        final fun <get-logger>(): com.davils.kore.kheck/Logger // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<get-logger>|<get-logger>(){}[0]
+        final fun <set-logger>(com.davils.kore.kheck/Logger) // com.davils.konfetti.core.log/BusLoggingBuilder.logger.<set-logger>|<set-logger>(com.davils.kore.kheck.Logger){}[0]
 
     final fun silence(com.davils.konfetti.core/TopicKey<*>) // com.davils.konfetti.core.log/BusLoggingBuilder.silence|silence(com.davils.konfetti.core.TopicKey<*>){}[0]
     final fun silence(kotlin/String) // com.davils.konfetti.core.log/BusLoggingBuilder.silence|silence(kotlin.String){}[0]

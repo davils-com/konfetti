@@ -16,11 +16,6 @@
 
 package com.davils.konfetti.core.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.Logger
-import com.davils.kheck.api.LoggerName
-import com.davils.kheck.api.record.LogEvent
-import com.davils.kheck.api.record.LogValue
 import com.davils.konfetti.core.bus.Entropy
 import com.davils.konfetti.core.error.EventViolationCodes
 import com.davils.konfetti.core.failure.exponential
@@ -45,6 +40,11 @@ import com.davils.konfetti.testing.EventRecorder
 import com.davils.konfetti.testing.testEventBus
 import com.davils.kore.core.validation.report.ValidationException
 import com.davils.kore.core.validation.violation.ViolationCode
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.Logger
+import com.davils.kore.kheck.LoggerName
+import com.davils.kore.kheck.record.LogEvent
+import com.davils.kore.kheck.record.LogValue
 import com.davils.kore.testing.HostileFragments
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec

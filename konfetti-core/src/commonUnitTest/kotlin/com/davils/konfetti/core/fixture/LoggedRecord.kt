@@ -16,9 +16,9 @@
 
 package com.davils.konfetti.core.fixture
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.record.LogEvent
-import com.davils.kheck.api.record.LogValue
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.record.LogEvent
+import com.davils.kore.kheck.record.LogValue
 
 internal data class LoggedRecord(val level: LogLevel, val logger: String, val event: LogEvent) {
     val message: String get() = event.message

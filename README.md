@@ -8,7 +8,7 @@ is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
-| `konfetti-core` | `com.davils:konfetti-core` | The bus: topics, partitions, publishing, consumers, mailboxes, retries and backoff, dead letters, headers, interceptors, limits, observations, structured logging through kheck-api, snapshots and the drain and close lifecycle |
+| `konfetti-core` | `com.davils:konfetti-core` | The bus: topics, partitions, publishing, consumers, mailboxes, retries and backoff, dead letters, headers, interceptors, limits, observations, structured logging through kore-kheck, snapshots and the drain and close lifecycle |
 | `konfetti-testing` | `com.davils:konfetti-testing` | A deterministic test bus, envelopes built by hand, seeded entropy and bounded recorders of envelopes and observations |
 
 konfetti is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
@@ -76,8 +76,9 @@ bus.drain(30.seconds)
 
 ## Logging
 
-The bus writes what happens on it as structured records to a [kheck](https://github.com/davils-com/kheck) logger.
-`konfetti-core` depends on `com.davils:kheck-api` alone; the application takes the logger from its own kheck engine.
+The bus writes what happens on it as structured records to a `Logger` of `com.davils:kore-kheck`, the logging API of
+[Kore](https://github.com/davils-com/kore). `konfetti-core` depends on `kore-kheck` alone; the application takes the
+logger from its own [kheck](https://github.com/davils-com/kheck) engine.
 Without a `logging` block the bus logs nothing.
 
 ```kotlin

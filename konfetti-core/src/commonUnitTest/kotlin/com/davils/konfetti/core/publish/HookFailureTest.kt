@@ -16,7 +16,6 @@
 
 package com.davils.konfetti.core.publish
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.fixture.AuditEvent
 import com.davils.konfetti.core.fixture.Broken
@@ -28,6 +27,7 @@ import com.davils.konfetti.core.fixture.devices
 import com.davils.konfetti.core.fixture.text
 import com.davils.kore.core.identity.UuidV7
 import com.davils.kore.core.identity.generator.UuidGenerator
+import com.davils.kore.kheck.LogLevel
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler

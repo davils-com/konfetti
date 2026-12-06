@@ -16,9 +16,6 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.record.LogEventBuilder
-import com.davils.kheck.api.record.LogFieldsBuilder
-import com.davils.kheck.api.record.LogValue
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.consume.ConsumerName
@@ -28,6 +25,9 @@ import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.log.FailureLogging
 import com.davils.konfetti.core.log.HeaderLogging
 import com.davils.konfetti.core.topic.TopicName
+import com.davils.kore.kheck.record.LogEventBuilder
+import com.davils.kore.kheck.record.LogFieldsBuilder
+import com.davils.kore.kheck.record.LogValue
 import kotlin.reflect.KClass
 
 private const val UNNAMED: String = "<anonymous>"

@@ -19,7 +19,7 @@ module com.davils.konfetti.core {
     requires transitive kotlin.stdlib;
     requires transitive com.davils.kore.core;
     requires transitive kotlinx.coroutines.core;
-    requires transitive com.davils.kheck.api;
+    requires transitive com.davils.kore.kheck;
 
     exports com.davils.konfetti.core;
     exports com.davils.konfetti.core.bus;

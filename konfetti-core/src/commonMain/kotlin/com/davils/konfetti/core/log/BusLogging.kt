@@ -16,12 +16,12 @@
 
 package com.davils.konfetti.core.log
 
-import com.davils.kheck.api.Logger
 import com.davils.konfetti.core.error.EventViolationCodes
 import com.davils.konfetti.core.limit.BusLimits
 import com.davils.konfetti.core.topic.TopicName
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
+import com.davils.kore.kheck.Logger
 
 /**
  * The validated logging settings of a bus, built by a [BusLoggingBuilder].

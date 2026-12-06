@@ -16,11 +16,11 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.lifecycle.BusState
 import com.davils.konfetti.core.lifecycle.CloseReport
 import com.davils.konfetti.core.lifecycle.DrainResult
 import com.davils.konfetti.core.topic.TopicName
+import com.davils.kore.kheck.LogLevel
 
 private const val STATE_CHANGED: String = "The bus changed its state"
 private const val DRAINED: String = "The bus drained every topic"

@@ -14,7 +14,7 @@ infrastructure, with security and correctness first.
 | `konfetti-testing` | `com.davils:konfetti-testing` | Test support: a deterministic bus, envelopes built by hand, seeded entropy and bounded recorders |
 | `build-logic` | - | One convention plugin per concern, composed by `konfetti.kotlin-library` for the modules and `konfetti.root` for the root project; they hold nothing but `plugins { }` and `kreate { }` |
 
-`konfetti-core` builds on `com.davils:kore-core` and `com.davils:kheck-api`, `konfetti-testing` on `konfetti-core` and
+`konfetti-core` builds on `com.davils:kore-core` and `com.davils:kore-kheck`, `konfetti-testing` on `konfetti-core` and
 `com.davils:kore-testing`.
 The code is ported from the event library of an internal Davils project and hardened on the way.
 
@@ -73,14 +73,15 @@ baseline, for main and test sources alike. Build scripts and `build-logic` follo
   experimental API never appears in a public signature.
 - **Nothing global.** No mutable singletons, no static configuration, no global caches, no threads or timers of the
   library's own.
-- **Logging through kheck-api only.** The bus logs to the kheck `Logger` of the `logging` block, `Logger.None` by
-  default.
-  - konfetti depends on `kheck-api` alone, never on `kheck-core` or `kheck-testing`: both depend on a released
-    `konfetti-core`. Tests use the `RecordingLogger` fixture.
+- **Logging through kore-kheck only.** The bus logs to the `Logger` of `kore-kheck` set in the `logging` block,
+  `Logger.None` by default.
+  - `kore-kheck` is the one logging dependency of konfetti. konfetti never depends on `kheck-core` or
+    `kheck-testing`, not even in tests: both depend on a released `konfetti-core`. Tests use the `RecordingLogger`
+    fixture.
   - The internal `log` classes of `internal/log` are the only callers of the logger. They make their child loggers
     once per bus.
-  - Every call goes through the inline functions of kheck, so a disabled level never builds a record. Every call runs
-    inside `writer.write` or `writer.writeAbout`, which contain and count the failures of the logger.
+  - Every call goes through the inline functions of `kore-kheck`, so a disabled level never builds a record. Every call
+    runs inside `writer.write` or `writer.writeAbout`, which contain and count the failures of the logger.
   - Messages are constant sentences and never interpolated. Field keys come from `LogKeys.kt`; enums are written by
     name.
   - Payloads are never logged, only the name of their type. Ordering keys, principals, header values and the messages
@@ -173,7 +174,7 @@ caller fails closed.
   | `konfetti.license-header` | The license header check |
 
 - Dependencies are declared in `gradle/libs.versions.toml`. Libraries of JetBrains and of Kore may be added when they
-  are needed, and `kheck-api` is the one logging dependency; every other dependency needs the approval of a
+  are needed, and `kore-kheck` is the one logging dependency; every other dependency needs the approval of a
   maintainer.
 - Only `repo.davils.com` serves `com.davils`, through `exclusiveContent`; nothing is resolved from `mavenLocal()`.
 - After a dependency changes, refresh the locks and the verification metadata in one run and review what changed:

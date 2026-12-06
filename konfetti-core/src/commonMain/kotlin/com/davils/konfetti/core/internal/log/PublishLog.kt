@@ -16,11 +16,11 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.publish.Rejection
 import com.davils.konfetti.core.topic.TopicName
+import com.davils.kore.kheck.LogLevel
 
 private const val PUBLISHED: String = "Published an envelope"
 private const val REJECTED: String = "Rejected a publication"

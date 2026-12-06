@@ -16,10 +16,10 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
-import com.davils.kheck.api.record.LogEventBuilder
 import com.davils.konfetti.core.observe.BusObservation
 import com.davils.konfetti.core.topic.TopicName
+import com.davils.kore.kheck.LogLevel
+import com.davils.kore.kheck.record.LogEventBuilder
 
 private const val OBSERVER_FAILED: String = "An observer of the bus failed"
 private const val INTERCEPTOR_FAILED: String = "A publish interceptor of the bus failed"

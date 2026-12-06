@@ -16,10 +16,10 @@
 
 package com.davils.konfetti.core.log
 
-import com.davils.kheck.api.Logger
 import com.davils.konfetti.core.TopicKey
 import com.davils.kore.core.annotation.DavilsDsl
 import com.davils.kore.core.dsl.ValidatingBuilder
+import com.davils.kore.kheck.Logger
 
 /**
  * Builds the logging settings of a bus, in the `logging` block of the bus builder.

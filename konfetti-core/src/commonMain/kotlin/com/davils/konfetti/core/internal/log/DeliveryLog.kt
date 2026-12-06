@@ -16,11 +16,11 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.Envelope
 import com.davils.konfetti.core.Event
 import com.davils.konfetti.core.consume.ConsumerName
 import com.davils.konfetti.core.observe.DropReason
+import com.davils.kore.kheck.LogLevel
 import kotlin.time.Duration
 
 private const val DELIVERED: String = "Delivered an envelope"

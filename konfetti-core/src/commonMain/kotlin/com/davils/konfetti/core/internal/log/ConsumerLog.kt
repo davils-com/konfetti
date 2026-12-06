@@ -16,9 +16,9 @@
 
 package com.davils.konfetti.core.internal.log
 
-import com.davils.kheck.api.LogLevel
 import com.davils.konfetti.core.consume.ConsumerName
 import com.davils.konfetti.core.topic.TopicName
+import com.davils.kore.kheck.LogLevel
 
 private const val ATTACHED: String = "A consumer was attached"
 private const val DETACHED: String = "A consumer was detached"
