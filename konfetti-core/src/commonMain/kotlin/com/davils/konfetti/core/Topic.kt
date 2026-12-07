@@ -221,10 +221,9 @@ public class Topic<T : Event> internal constructor(internal val runtime: TopicRu
      * @since 1.0.0
      */
     public fun events(start: StartPosition = StartPosition.Latest): Flow<Envelope<T>> = channelFlow {
-        val position = start
         val attachFlow = {
             consume("$FLOW_PREFIX${flows.incrementAndFetch()}") {
-                this.start = position
+                this.start = start
                 onFailure = FailurePolicy.Skip
                 handle { envelope -> send(envelope) }
             }
