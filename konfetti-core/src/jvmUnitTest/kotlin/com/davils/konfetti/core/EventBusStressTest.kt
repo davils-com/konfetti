@@ -96,7 +96,7 @@ class EventBusStressTest : FunSpec({
 
                     seen.size shouldBe SENSORS
                     val clue = "indexer ${indexer.getOrThrow().metrics}, topic ${bus[Readings.topic].metrics}"
-                    seen.forEach { [sensor, sequences] ->
+                    seen.forEach { (sensor, sequences) ->
                         withClue("$sensor missing ${(0 until READINGS) - sequences.toSet()} with $clue") {
                             sequences shouldContainExactly List(READINGS) { it }
                         }
