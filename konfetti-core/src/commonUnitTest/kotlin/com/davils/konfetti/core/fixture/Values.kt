@@ -24,6 +24,6 @@ internal fun <T : Any> checkValue(value: T, equal: T, different: List<T>) {
     value shouldBe equal
     value.hashCode() shouldBe equal.hashCode()
     different.forEach { other -> value shouldNotBe other }
-    value.equals(Any()) shouldBe false
+    (value == Any()) shouldBe false
     isSafeToShow(value.toString()) shouldBe true
 }

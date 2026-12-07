@@ -63,8 +63,8 @@ class EventBusStressTest : FunSpec({
                         concurrency = PARTITIONS
                         mailboxCapacity = 2
                         handle { envelope ->
-                            val reading = envelope.payload
-                            seen.computeIfAbsent(reading.sensor) { CopyOnWriteArrayList() }.add(reading.sequence)
+                            val (sensor, sequence) = envelope.payload
+                            seen.computeIfAbsent(sensor) { CopyOnWriteArrayList() }.add(sequence)
                             yield()
                         }
                     }
@@ -96,7 +96,7 @@ class EventBusStressTest : FunSpec({
 
                     seen.size shouldBe SENSORS
                     val clue = "indexer ${indexer.getOrThrow().metrics}, topic ${bus[Readings.topic].metrics}"
-                    seen.forEach { (sensor, sequences) ->
+                    seen.forEach { [sensor, sequences] ->
                         withClue("$sensor missing ${(0 until READINGS) - sequences.toSet()} with $clue") {
                             sequences shouldContainExactly List(READINGS) { it }
                         }
