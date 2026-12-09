@@ -24,6 +24,7 @@ import com.davils.konfetti.core.topic.TopicBuilder
 import com.davils.kore.core.failure.isolated
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
+import kotlin.concurrent.atomics.plusAssign
 
 /**
  * The telemetry side of a library that reports what it does as events on a topic of the application's bus, without
@@ -106,7 +107,7 @@ public class Emitter<E : Event>(
     }
 
     private fun countRejection() {
-        rejectedCount.addAndFetch(1L)
+        rejectedCount += 1L
     }
 
     /**
