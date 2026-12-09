@@ -2,7 +2,7 @@
 
 Binding rules for every agent and every person working in this repository. konfetti is the event library of Davils:
 an in-process event bus with typed topics, ordered partitions, bounded mailboxes, retries, dead letters and an exact
-account of every envelope, for Kotlin on the JVM and on WebAssembly (`wasmJs`), built on
+account of every envelope, for Kotlin on the JVM, on WebAssembly (`wasmJs`) and on Kotlin/Native, built on
 [Kore](https://github.com/davils-com/kore). It is published under the Apache License 2.0 and is built for critical
 infrastructure, with security and correctness first.
 
@@ -25,12 +25,16 @@ only packages with public API, never an `internal` package. `konfetti-testing` h
 
 ## Targets
 
-Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasmJs`. The Wasm tests run under Node.js.
+Every module is a Kotlin Multiplatform library with the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and
+`mingwX64`, all declared in `konfetti.platform`. The Wasm tests run under Node.js. Every host compiles the klibs of all
+three native targets, but the tests of a native target run only on a host of its operating system. The Kotlin/Native
+toolchain is resolved, verified and installed by Kreate through `kreateSettings.nativeToolchainRepository`; the
+compiler never downloads anything itself.
 
 - Code lives in `src/commonMain/kotlin`. What only the JVM offers, such as `LongAdder` and `ReentrantLock`, hides behind
-  an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt` and `<Role>.wasmJs.kt`, and a parity
-  test proves that both targets behave the same. konfetti declares no `expect` or `actual` class: they are a Beta
-  language feature.
+  an `internal expect fun` in `<Role>.kt` with its `actual` in `<Role>.jvm.kt`, `<Role>.wasmJs.kt` and
+  `<Role>.native.kt` in `src/nativeMain/kotlin`, and a parity test proves that every target behaves the same.
+  konfetti declares no `expect` or `actual` class: they are a Beta language feature.
 - The bus never chooses a dispatcher and never starts a thread: it runs on the scope its caller hands to `eventBus`.
 
 ## Verify
@@ -41,10 +45,10 @@ Every module is a Kotlin Multiplatform library with two targets: `jvm` and `wasm
 
 Nothing is done until it is green. `check` compiles with warnings as errors (Kotlin with progressive mode and extra
 warnings, javac with `-Xlint:all -Werror`), runs Detekt with type resolution, the Kreate rule set and `allRules` over
-the main and the test sources, the tests on the JVM and on Wasm, Kover verification at 97 % of lines, branches and
-instructions, the API and semver check, the license header check, the changelog check, every Trivy scan, the
-standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads OSV.dev and deps.dev and
-Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; toolchains are never downloaded.
+the main and the test sources, the tests on the JVM, on Wasm and on the native target of the host, Kover verification
+at 97 % of lines, branches and instructions, the API and semver check, the license header check, the changelog check,
+every Trivy scan, the standards audit and the Kreate assurance gate, which blocks on every finding. The gate reads
+OSV.dev and deps.dev and Trivy downloads its database, so `check` needs the network. The build runs on JDK 25; toolchains are never downloaded.
 
 ## Code rules
 
@@ -138,7 +142,8 @@ caller fails closed.
 ## Tests
 
 - Kotest `FunSpec` only, Kotest assertions only, no mocking library.
-- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM and on Wasm, in the package of the code they test.
+- Tests live in `src/commonUnitTest/kotlin`, which runs on the JVM, on Wasm and on the native target of the host, in
+  the package of the code they test.
   Tests that need real threads, such as the race and stress tests, live in `src/jvmUnitTest/kotlin`. A `fixture` folder
   holds at least two files.
 - Virtual time through the test scheduler of Kotest; `testEventBus` of `konfetti-testing` makes ids and entropy

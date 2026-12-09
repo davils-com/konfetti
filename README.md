@@ -1,19 +1,20 @@
 # konfetti
 
-konfetti is the event library of Davils: an in-process event bus for Kotlin on the JVM and on WebAssembly (`wasmJs`),
-built on [Kore](https://github.com/davils-com/kore) for use in critical infrastructure. Typed topics split their
-envelopes over partitions that keep the order of a key, consumers receive them through bounded mailboxes, failures
-are retried, skipped, dead-lettered or stop a consumer, and every accepted envelope is accounted for exactly once. It
-is published under the [Apache License 2.0](LICENSE).
+konfetti is the event library of Davils: an in-process event bus for Kotlin on the JVM, on WebAssembly (`wasmJs`)
+and on Kotlin/Native, built on [Kore](https://github.com/davils-com/kore) for use in critical infrastructure. Typed
+topics split their envelopes over partitions that keep the order of a key, consumers receive them through bounded
+mailboxes, failures are retried, skipped, dead-lettered or stop a consumer, and every accepted envelope is accounted
+for exactly once. It is published under the [Apache License 2.0](LICENSE).
 
 | Module | Artifact | What it holds |
 |---|---|---|
 | `konfetti-core` | `com.davils:konfetti-core` | The bus: topics, partitions, publishing, consumers, mailboxes, retries and backoff, dead letters, headers, interceptors, limits, observations, structured logging through kore-kheck, snapshots and the drain and close lifecycle |
 | `konfetti-testing` | `com.davils:konfetti-testing` | A deterministic test bus, envelopes built by hand, seeded entropy and bounded recorders of envelopes and observations |
 
-konfetti is a Kotlin Multiplatform library for `jvm` and `wasmJs`, written for Kotlin 2.4 or newer. On the JVM it
-requires JDK 25; `konfetti-core` is the named Java module `com.davils.konfetti.core`. On Wasm it is tested under
-Node.js. The bus runs on the coroutine scope you give it and never starts a thread of its own.
+konfetti is a Kotlin Multiplatform library for the targets `jvm`, `wasmJs`, `linuxX64`, `macosArm64` and `mingwX64`,
+written for Kotlin 2.4 or newer. On the JVM it requires JDK 25; `konfetti-core` is the named Java module
+`com.davils.konfetti.core`. On Wasm it is tested under Node.js. The native targets cover Linux on x86_64, macOS on Apple
+silicon and Windows on x86_64. The bus runs on the coroutine scope you give it and never starts a thread of its own.
 
 ## Installation
 
