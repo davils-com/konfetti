@@ -35,6 +35,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.yield
 import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.atomic.AtomicBoolean
 
 private const val ROUNDS: Int = 100
 private const val RETAINED: Int = 4
@@ -83,7 +84,7 @@ class AttachCloseRaceTest : FunSpec({
                 val scope = CoroutineScope(SupervisorJob() + dispatcher)
                 val bus = eventBus(scope) { topic(Readings.topic) }
                 bus[Readings.topic].consume("telemetry.indexer") { handle { } }.getOrThrow()
-                var isOrdered = true
+                val isOrdered = AtomicBoolean(true)
 
                 coroutineScope {
                     launch(dispatcher) {
@@ -92,7 +93,7 @@ class AttachCloseRaceTest : FunSpec({
                     launch(dispatcher) {
                         repeat(PUBLICATIONS) {
                             val metrics = bus[Readings.topic].metrics
-                            if (metrics.dispatched + metrics.dropped > metrics.published) isOrdered = false
+                            if (metrics.dispatched + metrics.dropped > metrics.published) isOrdered.set(false)
                             yield()
                         }
                     }
@@ -100,7 +101,7 @@ class AttachCloseRaceTest : FunSpec({
                 bus.close()
                 scope.cancel()
 
-                isOrdered.shouldBeTrue()
+                isOrdered.get().shouldBeTrue()
             }
         }
     }

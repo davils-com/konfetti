@@ -25,6 +25,7 @@ import com.davils.konfetti.core.fixture.bus
 import com.davils.konfetti.core.fixture.devices
 import com.davils.konfetti.testing.EventRecorder
 import io.kotest.core.spec.style.FunSpec
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldNotContain
 
@@ -50,14 +51,11 @@ class EmitterTest : FunSpec({
         test("builds no event while nobody listens") {
             val bus = devices()
             val emitter = Emitter(bus, Topics.devices)
-            var built = 0
+            val built = mutableListOf<DeviceEvent>()
 
-            emitter.emit {
-                built += 1
-                DeviceEvent.Registered("r1")
-            } shouldBe false
+            emitter.emit { DeviceEvent.Registered("r1").also(built::add) } shouldBe false
 
-            built shouldBe 0
+            built.shouldBeEmpty()
             emitter.rejected shouldBe 0L
         }
 

@@ -34,6 +34,7 @@ import io.kotest.core.spec.style.FunSpec
 import io.kotest.core.test.TestScope
 import io.kotest.engine.coroutines.backgroundScope
 import io.kotest.engine.coroutines.testScheduler
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainOnly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
@@ -150,20 +151,20 @@ class EarlyEndTest : FunSpec({
         }
 
         test("cannot proceed once they returned") {
-            var late: (suspend () -> Unit)? = null
-            var handled = 0
+            val late = mutableListOf<suspend () -> Unit>()
+            val handled = mutableListOf<DeviceEvent>()
             val bus = bus {
-                intercept { _, _, proceed -> late = proceed }
+                intercept { _, _, proceed -> late += proceed }
                 topic(Topics.devices)
             }
-            val consumer = bus[Topics.devices].attach(INDEXER) { handle { handled += 1 } }
+            val consumer = bus[Topics.devices].attach(INDEXER) { handle { envelope -> handled += envelope.payload } }
 
             bus[Topics.devices].send(DeviceEvent.Registered("r1"))
             settle()
-            val proceed = checkNotNull(late)
+            val proceed = late.single()
 
             shouldThrow<IllegalStateException> { proceed() }
-            handled shouldBe 0
+            handled.shouldBeEmpty()
             consumer.metrics.filtered shouldBe 1
         }
     }

@@ -59,7 +59,7 @@ class IsolationTest : FunSpec({
     context("consume interceptors").config(coroutineTestScope = true) {
         test("fail the attempt instead of running the handler twice when they proceed twice") {
             val observer = RecordingObserver()
-            var handled = 0
+            val handled = mutableListOf<DeviceEvent>()
             val bus = devices {
                 observe(observer)
                 intercept { _, _, proceed ->
@@ -69,13 +69,13 @@ class IsolationTest : FunSpec({
             }
             val consumer = bus[Topics.devices].attach(INDEXER) {
                 onFailure = FailurePolicy.Skip
-                handle { handled += 1 }
+                handle { envelope -> handled += envelope.payload }
             }
 
             bus[Topics.devices].send(DeviceEvent.Registered("r1"))
             settle()
 
-            handled shouldBe 1
+            handled.size shouldBe 1
             consumer.metrics.skipped shouldBe 1
             val failed = observer.only<BusObservation.Failed>().single()
             failed.cause.message shouldContain "more than once"
