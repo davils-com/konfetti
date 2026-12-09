@@ -32,7 +32,13 @@ dependencies {
     commonMainApi(libs.kotlinx.coroutines.core)
 }
 
-val testConfigurations: Set<String> = setOf("commonUnitTestImplementation", "wasmJsTestImplementation")
+val testConfigurations: Set<String> = setOf(
+    "commonUnitTestImplementation",
+    "wasmJsTestImplementation",
+    "linuxX64TestImplementation",
+    "macosArm64TestImplementation",
+    "mingwX64TestImplementation",
+)
 
 configurations.matching { configuration -> configuration.name in testConfigurations }.configureEach {
     dependencies.add(project.dependencies.project(":konfetti-testing"))
