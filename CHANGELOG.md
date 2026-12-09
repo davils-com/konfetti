@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.0 - 2026-12-09
+
+### Added
+
+- **konfetti runs on Kotlin/Native.** `konfetti-core` and `konfetti-testing` are published for `linuxX64`,
+  `macosArm64` and `mingwX64` beside `jvm` and `wasmJs`, with the same API and behaviour as on the other targets.
+  Where the JVM counts with a `LongAdder`, the native targets count with an atomic of `kotlin.concurrent.atomics`, so
+  the counts stay exact when the scope of the bus runs on several threads. The Kotest specs of `commonUnitTest` run on
+  the native target of the host.
+- **The Kotlin/Native toolchain is verified.** Kreate 5.8.3 resolves LLVM, the sysroots, libffi and lldb for all three
+  hosts through the repository of its settings plugin, checks them against `gradle/verification-metadata.xml` and
+  installs them before the compiler runs, which never downloads anything itself. The locks and the verification
+  metadata are the same on Linux, macOS and Windows.
+
+### Changed
+
+- **konfetti builds on Kore 3.3.0**, the first release of Kore for the native targets.
+- **konfetti is built with Kotlin 2.5.0 (Kotlin 2.5 language, API 2.4), Kreate 5.8.3 and the pipeline of
+  kotlin-workflow 1.2.3.** The progressive mode requires the language of the newest compiler; the API stays at 2.4, so
+  konfetti still runs with the standard library 2.4.21. The Wasm tests run on Node.js 24.22.1, the version Kotlin 2.5.0
+  brings, verified against the signed `SHASUMS256.txt` of Node.js for every platform. A floor lifts the OpenTelemetry
+  API that the Swift export tool of `macosArm64` brings along to 1.67.0.
+
 ## 2.0.0 - 2026-12-06
 
 ### Changed
