@@ -71,6 +71,15 @@ release:
       - path: com/davils/konfetti-core-wasm-js
         artifact: konfetti-core-wasm-js
         task: ":konfetti-core:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/konfetti-core-linuxx64
+        artifact: konfetti-core-linuxx64
+        task: ":konfetti-core:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/konfetti-core-macosarm64
+        artifact: konfetti-core-macosarm64
+        task: ":konfetti-core:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/konfetti-core-mingwx64
+        artifact: konfetti-core-mingwx64
+        task: ":konfetti-core:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/konfetti-core
         artifact: konfetti-core
         task: ":konfetti-core:publishKotlinMultiplatformPublicationToDavilsRepository"
@@ -80,6 +89,15 @@ release:
       - path: com/davils/konfetti-testing-wasm-js
         artifact: konfetti-testing-wasm-js
         task: ":konfetti-testing:publishWasmJsPublicationToDavilsRepository"
+      - path: com/davils/konfetti-testing-linuxx64
+        artifact: konfetti-testing-linuxx64
+        task: ":konfetti-testing:publishLinuxX64PublicationToDavilsRepository"
+      - path: com/davils/konfetti-testing-macosarm64
+        artifact: konfetti-testing-macosarm64
+        task: ":konfetti-testing:publishMacosArm64PublicationToDavilsRepository"
+      - path: com/davils/konfetti-testing-mingwx64
+        artifact: konfetti-testing-mingwx64
+        task: ":konfetti-testing:publishMingwX64PublicationToDavilsRepository"
       - path: com/davils/konfetti-testing
         artifact: konfetti-testing
         task: ":konfetti-testing:publishKotlinMultiplatformPublicationToDavilsRepository"
