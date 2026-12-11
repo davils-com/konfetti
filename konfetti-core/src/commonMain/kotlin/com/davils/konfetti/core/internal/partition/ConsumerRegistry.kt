@@ -74,7 +74,7 @@ internal class ConsumerRegistry<T : Event>(private val topic: TopicName, retain:
 
     private fun admit(consumer: ConsumerRuntime<T>) {
         if (consumer.start == StartPosition.Retained) {
-            retention.snapshot().forEach { retained -> consumer.workers.preload(retained.partition, retained.envelope) }
+            retention.snapshot().forEach { [partition, envelope] -> consumer.workers.preload(partition, envelope) }
         }
         attached.store(attached.load() + consumer)
     }

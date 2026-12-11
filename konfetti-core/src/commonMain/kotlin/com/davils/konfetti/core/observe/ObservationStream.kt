@@ -86,10 +86,10 @@ public class ObservationStream(public val capacity: Int = DEFAULT_CAPACITY) : Bu
     public fun sequenced(): Flow<SequencedObservation> = flow {
         var last = -1L
         val subscribed = shared.onSubscription { last = emission.locked { sequence } }
-        subscribed.collect { numbered ->
-            val missed = (numbered.sequence - last - 1).coerceAtLeast(0)
-            last = maxOf(a = last, b = numbered.sequence)
-            emit(SequencedObservation(numbered.sequence, missed, numbered.observation))
+        subscribed.collect { [sequence, observation] ->
+            val missed = (sequence - last - 1).coerceAtLeast(0)
+            last = maxOf(a = last, b = sequence)
+            emit(SequencedObservation(sequence, missed, observation))
         }
     }
 
