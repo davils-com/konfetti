@@ -30,9 +30,11 @@ check:
 policy:
   # Scheduling, timers and line breaks differ on Windows, and konfetti's race and stress tests run real threads, so
   # develop, main and a tag run there too.
+  # develop also runs on macOS, the only host whose tests reach the macosArm64 target. kotlin-workflow makes it an
+  # optional runner there, which runs only the tests of its own platform and holds nothing up.
   push-develop:
     stages: [check, snapshot]
-    os: [ubuntu-latest, windows-latest]
+    os: [ubuntu-latest, windows-latest, macos-latest]
     overrides:
       check:
         reproducible: { enabled: true }
