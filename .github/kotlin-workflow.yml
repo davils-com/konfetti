@@ -25,7 +25,9 @@ check:
   reproducible:
     clean-tasks: [":konfetti-core:clean", ":konfetti-testing:clean"]
     tasks: [":konfetti-core:jvmJar", ":konfetti-testing:jvmJar"]
-    artifacts: ["konfetti-core/build/libs/*.jar", "konfetti-testing/build/libs/*.jar"]
+    artifacts:
+      - "konfetti-core/build/libs/*.jar"
+      - "konfetti-testing/build/libs/*.jar"
 
 policy:
   # Scheduling, timers and line breaks differ on Windows, and konfetti's race and stress tests run real threads, so
