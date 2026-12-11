@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.1 - 2026-12-11
+
+### Changed
+
+- **2.1.1 is the first published release with the native targets.** The tag 2.1.0 exists, but its upload to
+  `https://repo.davils.com/releases` failed and the release repository never takes a version twice, so 2.1.0 was
+  never published. 2.1.1 publishes everything described for 2.1.0, the artifacts of `linuxX64`, `macosArm64` and
+  `mingwX64` included. The API and the behaviour of every module are unchanged from 2.1.0.
+- **konfetti builds on Kore 3.4.1.**
+- **konfetti is built with Kreate 5.10.0, Gradle 9.9.4 and the pipeline of kotlin-workflow 2.0.3.** The unit suite
+  gives Node.js 4 GiB of heap for the Wasm tests on every host, and `develop` is checked on macOS too, where
+  kotlin-workflow runs the tests of `macosArm64` on an optional runner that holds nothing up.
+
 ## 2.1.0 - 2026-12-09
 
 ### Added
