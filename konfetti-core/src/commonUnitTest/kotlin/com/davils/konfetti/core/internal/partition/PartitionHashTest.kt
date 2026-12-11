@@ -60,7 +60,7 @@ class PartitionHashTest : FunSpec({
     }
 
     context("SipHash-2-4 matches the reference vectors of its authors for messages of whole characters") {
-        withData(nameFn = { vector -> "${vector.first.length * 2} bytes" }, ts = referenceVectors) { (text, hash) ->
+        withData(nameFn = { vector -> "${vector.first.length * 2} bytes" }, ts = referenceVectors) { [text, hash] ->
             sipHash(key = referenceKey, text = text) shouldBe hash
         }
     }
