@@ -54,7 +54,7 @@ comments:
     active: true
   DocumentationOverPrivateProperty:
     active: true
-  # Detekt 2.0.0-alpha.6 reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
+  # Detekt reads the template inline only; kreateLicenseHeaderCheck covers the files Detekt never reads.
   AbsentOrWrongFileLicense:
     active: true
     licenseTemplateIsRegex: false
@@ -124,17 +124,25 @@ ktlint:
   SpacingAroundSquareBrackets:
     active: false
 
+coroutines:
+  # The rule asks exceptions with fields to implement CopyableThrowable, an experimental API of kotlinx-coroutines,
+  # and AGENTS.md keeps experimental API out of every public signature. The fields carry the typed failure.
+  MissingStackTraceRecoverable:
+    active: false
+
 potential-bugs:
-  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
-  DontDowncastCollectionTypes:
-    active: true
-    excludes: *testSources
   # Tests included: a test never needs lateinit either.
   LateinitUsage:
     active: true
     excludes: []
   UnnamedParameterUse:
     active: true
+
+standard-library:
+  # Tests cast public collections to MutableList on purpose, to prove that they cannot be changed.
+  DontDowncastCollectionTypes:
+    active: true
+    excludes: *testSources
 
 style:
   ForbiddenComment:
