@@ -21,10 +21,14 @@ import com.davils.konfetti.core.internal.delivery.ConsumerSettings
 import com.davils.kore.core.annotation.DavilsDsl
 import kotlin.time.Duration
 
-private const val DEFAULT_MAILBOX_CAPACITY: Int = 64
+internal const val DEFAULT_MAILBOX_CAPACITY: Int = 64
 
 /**
  * The settings every consumer of a bus starts from, set in the `consumerDefaults` block of the bus builder.
+ *
+ * The bus checks them against its limits when it is built, as it checks the settings of a consumer. Only the mailbox
+ * capacity of 64 it starts from is left to the consumers: a bus whose limit is lower is still built, and each of its
+ * consumers sets a capacity within the limit.
  *
  * @since 1.0.0
  */

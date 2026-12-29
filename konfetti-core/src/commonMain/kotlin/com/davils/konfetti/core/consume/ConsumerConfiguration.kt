@@ -24,9 +24,11 @@ import com.davils.konfetti.core.internal.delivery.ConsumerHandling
 import com.davils.konfetti.core.internal.delivery.ConsumerIntake
 import com.davils.konfetti.core.internal.delivery.ConsumerRecovery
 import com.davils.konfetti.core.internal.delivery.ConsumerTarget
-import com.davils.konfetti.core.internal.delivery.longestDelay
+import com.davils.konfetti.core.internal.delivery.checkMailbox
+import com.davils.konfetti.core.internal.delivery.checkRetry
+import com.davils.konfetti.core.internal.delivery.checkStall
+import com.davils.konfetti.core.internal.delivery.checkTimeout
 import com.davils.konfetti.core.internal.delivery.terminal
-import com.davils.konfetti.core.limit.BusLimits
 import com.davils.kore.core.validation.Validatable
 import com.davils.kore.core.validation.ValidationScope
 import com.davils.kore.core.validation.violation.ViolationCode
@@ -63,7 +65,7 @@ public class ConsumerConfiguration<T : Event> internal constructor(
             fail(::name, "is no consumer name such as inventory.indexer", EventViolationCodes.INVALID_NAME)
         }
         validateIntake()
-        validateTimeout()
+        checkTimeout(recovery::handlingTimeout, target.limits)
         validateHandlers()
         validateFailure()
     }
@@ -76,19 +78,8 @@ public class ConsumerConfiguration<T : Event> internal constructor(
                 code = EventViolationCodes.INVALID_CONCURRENCY,
             )
         }
-        val mailboxes = target.limits.maximumMailboxCapacity
-        if (intake.mailboxCapacity !in 1..mailboxes) {
-            fail(intake::mailboxCapacity, "must be between 1 and $mailboxes", EventViolationCodes.INVALID_MAILBOX)
-        }
-        if (intake.maximumStall.isPositive()) return
-        fail(intake::maximumStall, "must be positive", EventViolationCodes.INVALID_STALL)
-    }
-
-    private fun ValidationScope.validateTimeout() {
-        val timeout = recovery.handlingTimeout ?: return
-        val longest = target.limits.maximumHandlingTimeout
-        if (timeout.isPositive() && timeout <= longest) return
-        fail(recovery::handlingTimeout, "must be positive and at most $longest", EventViolationCodes.INVALID_TIMEOUT)
+        checkMailbox(intake::mailboxCapacity, target.limits)
+        checkStall(intake::maximumStall)
     }
 
     private fun ValidationScope.validateHandlers() {
@@ -100,23 +91,12 @@ public class ConsumerConfiguration<T : Event> internal constructor(
 
     private fun ValidationScope.validateFailure() {
         val policy = recovery.onFailure
-        if (policy is FailurePolicy.Retry) within(recovery::onFailure) { validateRetry(policy) }
+        checkRetry(recovery::onFailure, target.limits)
         if (!target.isDeadLetterTopic || policy.terminal != FailurePolicy.DeadLetter) return
         fail(
             property = recovery::onFailure,
             message = "must not send the dead letters of the bus back to the dead letters",
             code = EventViolationCodes.DEAD_LETTER_LOOP,
         )
-    }
-
-    private fun ValidationScope.validateRetry(policy: FailurePolicy.Retry) {
-        val limits = target.limits
-        if (policy.attempts > limits.maximumAttempts && policy.attempts <= BusLimits.HARD_ATTEMPTS) {
-            fail(policy::attempts, "must be at most ${limits.maximumAttempts}", EventViolationCodes.INVALID_RETRY)
-        }
-        with(policy) { validate() }
-        val longest = policy.backoff.longestDelay
-        if (longest <= limits.maximumRetryDelay || longest > BusLimits.HARD_RETRY_DELAY) return
-        fail(policy::backoff, "must wait at most ${limits.maximumRetryDelay}", EventViolationCodes.INVALID_BACKOFF)
     }
 }

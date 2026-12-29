@@ -163,7 +163,8 @@ public class EventBusBuilder internal constructor() : ValidatingBuilder<EventBus
     }
 
     /**
-     * Changes the settings every consumer of the bus starts from.
+     * Changes the settings every consumer of the bus starts from; settings beyond the limits of the bus are reported
+     * when the bus is built.
      *
      * @param block sets the defaults.
      * @since 1.0.0

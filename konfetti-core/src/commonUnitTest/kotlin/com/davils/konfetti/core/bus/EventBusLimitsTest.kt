@@ -19,23 +19,28 @@ package com.davils.konfetti.core.bus
 import com.davils.konfetti.core.consume.Consumption
 import com.davils.konfetti.core.error.EventViolationCodes
 import com.davils.konfetti.core.failure.exponential
+import com.davils.konfetti.core.failure.fixed
 import com.davils.konfetti.core.failure.retry
 import com.davils.konfetti.core.fixture.INDEXER
 import com.davils.konfetti.core.fixture.Topics
 import com.davils.konfetti.core.fixture.bus
 import com.davils.konfetti.core.fixture.devices
 import com.davils.konfetti.core.limit.BusLimits
+import com.davils.konfetti.core.limit.busLimits
 import com.davils.kore.core.validation.report.ValidationException
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.FunSpec
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.flow.first
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val TOO_LARGE_BUFFER: Int = 1_048_577
 private const val TOO_MUCH_RETENTION: Int = 65_537
 private const val TOO_MANY_ATTEMPTS: Int = 101
+private const val SMALL_MAILBOX: Int = 8
 
 class EventBusLimitsTest : FunSpec({
     context("upper limits").config(coroutineTestScope = true) {
@@ -87,14 +92,70 @@ class EventBusLimitsTest : FunSpec({
                 EventViolationCodes.INVALID_BACKOFF,
             )
         }
+    }
 
-        test("take defaults for every consumer from the bus") {
-            val bus = devices { consumerDefaults { mailboxCapacity = TOO_LARGE_BUFFER } }
+    context("consumer defaults").config(coroutineTestScope = true) {
+        test("refuse a mailbox, a stall, a timeout and a retry beyond what a consumer can use") {
+            val failure = shouldThrow<ValidationException> {
+                bus {
+                    consumerDefaults {
+                        mailboxCapacity = 0
+                        maximumStall = Duration.ZERO
+                        handlingTimeout = (-1).seconds
+                        onFailure = retry(attempts = TOO_MANY_ATTEMPTS, backoff = fixed(1.seconds))
+                    }
+                }
+            }
 
-            val consumption = bus[Topics.devices].consume(INDEXER) { handle { } }
+            failure.report.errors.map { violation -> violation.code } shouldContainExactly listOf(
+                EventViolationCodes.INVALID_MAILBOX,
+                EventViolationCodes.INVALID_STALL,
+                EventViolationCodes.INVALID_TIMEOUT,
+                EventViolationCodes.INVALID_RETRY,
+            )
+        }
 
-            val invalid = consumption.shouldBeInstanceOf<Consumption.Invalid>()
-            invalid.report.errors.size shouldBe 1
+        test("are checked against the limits of the bus") {
+            val failure = shouldThrow<ValidationException> {
+                bus {
+                    limits = busLimits {
+                        maximumMailboxCapacity = SMALL_MAILBOX
+                        maximumHandlingTimeout = 1.seconds
+                    }
+                    consumerDefaults {
+                        mailboxCapacity = SMALL_MAILBOX + 1
+                        handlingTimeout = 2.seconds
+                    }
+                }
+            }
+
+            failure.report.errors.map { violation -> violation.code } shouldContainExactly
+                listOf(EventViolationCodes.INVALID_MAILBOX, EventViolationCodes.INVALID_TIMEOUT)
+        }
+
+        test("reach every consumer when they keep the limits") {
+            val bus = devices {
+                limits = busLimits { maximumMailboxCapacity = SMALL_MAILBOX }
+                consumerDefaults { mailboxCapacity = SMALL_MAILBOX }
+            }
+
+            bus[Topics.devices].consume(INDEXER) { handle { } }.shouldBeInstanceOf<Consumption.Attached>()
+        }
+
+        test("leave a limit below the initial mailbox capacity to the consumers") {
+            val topic = devices { limits = busLimits { maximumMailboxCapacity = SMALL_MAILBOX } }[Topics.devices]
+
+            val inherited = topic.consume(INDEXER) { handle { } }
+            val declared = topic.consume(INDEXER) {
+                mailboxCapacity = SMALL_MAILBOX
+                handle { }
+            }
+
+            val invalid = inherited.shouldBeInstanceOf<Consumption.Invalid>()
+            invalid.report.errors.map { violation -> violation.code } shouldContainExactly
+                listOf(EventViolationCodes.INVALID_MAILBOX)
+            declared.shouldBeInstanceOf<Consumption.Attached>()
+            shouldThrow<IllegalArgumentException> { topic.events().first() }
         }
     }
 })

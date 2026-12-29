@@ -16,10 +16,16 @@
 
 package com.davils.konfetti.core.bus
 
+import com.davils.konfetti.core.consume.DEFAULT_MAILBOX_CAPACITY
 import com.davils.konfetti.core.error.EventViolationCodes
 import com.davils.konfetti.core.internal.bus.BusDefaults
 import com.davils.konfetti.core.internal.bus.BusHooks
 import com.davils.konfetti.core.internal.bus.BusSources
+import com.davils.konfetti.core.internal.delivery.ConsumerSettings
+import com.davils.konfetti.core.internal.delivery.checkMailbox
+import com.davils.konfetti.core.internal.delivery.checkRetry
+import com.davils.konfetti.core.internal.delivery.checkStall
+import com.davils.konfetti.core.internal.delivery.checkTimeout
 import com.davils.konfetti.core.limit.BusLimits
 import com.davils.konfetti.core.log.BusLogging
 import com.davils.konfetti.core.topic.TopicConfiguration
@@ -31,7 +37,8 @@ import kotlin.time.Duration
  * The validated settings of a bus, built by an [EventBusBuilder].
  *
  * The bus declares at most [BusLimits.maximumTopics] topics, each within the limits of the bus; it retains between 0
- * and [BusLimits.maximumRetain] dead letters; and its dead-letter stall is positive. Topic defaults changed after a
+ * and [BusLimits.maximumRetain] dead letters; its dead-letter stall is positive; and its consumer defaults keep the
+ * limits of the bus, as [com.davils.konfetti.core.consume.ConsumerDefaults] describes. Topic defaults changed after a
  * topic was declared draw a warning.
  *
  * @since 1.0.0
@@ -72,11 +79,19 @@ public class EventBusConfiguration internal constructor(
         if (!deadLetterStall.isPositive()) {
             fail(::deadLetterStall, "must be positive", EventViolationCodes.INVALID_STALL)
         }
+        within(defaults::consumer) { checkConsumer(defaults.consumer) }
         if (!hasLateTopicDefaults) return
         warn(
             property = defaults::topic,
             message = "were changed after a topic was declared and do not reach the topics declared before",
             code = EventViolationCodes.LATE_DEFAULT,
         )
+    }
+
+    private fun ValidationScope.checkConsumer(settings: ConsumerSettings) {
+        if (settings.mailboxCapacity != DEFAULT_MAILBOX_CAPACITY) checkMailbox(settings::mailboxCapacity, limits)
+        checkStall(settings::maximumStall)
+        checkTimeout(settings::handlingTimeout, limits)
+        checkRetry(settings::onFailure, limits)
     }
 }
