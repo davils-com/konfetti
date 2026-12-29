@@ -31,9 +31,10 @@ import kotlin.concurrent.atomics.plusAssign
  * ever letting the bus fail or slow the work it reports on.
  *
  * An emitter resolves the topic of [key] once, when it is created: it declares the topic with [settings] if the bus
- * does not declare it yet, and takes the declared one otherwise. Without a bus, on a closed bus, or when the bus
- * declares the name for another event type, the emitter is unbound and drops every event; nothing of that reaches the
- * caller.
+ * does not declare it yet, and takes the declared one otherwise. Without a bus, when a closed bus does not declare the
+ * topic, or when the bus declares the name for another event type, the emitter is unbound and drops every event;
+ * nothing of that reaches the caller. On a closed bus that declared the topic before, the emitter is bound, and an
+ * event sent through it is counted in [rejected].
  *
  * [emit] builds an event only while the topic has consumers, so an event nobody listens to costs nothing, and offers it
  * without waiting. Building and offering are contained: an exception of the builder, a full partition or a closed bus

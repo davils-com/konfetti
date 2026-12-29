@@ -214,7 +214,8 @@ public class Topic<T : Event> internal constructor(internal val runtime: TopicRu
      * Each collection attaches its own consumer named `konfetti.flow-n`, which skips what its collector fails and is
      * detached when the collection ends. On a topic that no longer runs the flow ends at once; it fails with an
      * [IllegalStateException] if the consumer cannot be attached otherwise, such as when the topic holds its limit of
-     * consumers.
+     * consumers, and with an [IllegalArgumentException] if the settings the consumer starts from are invalid, such as
+     * the default mailbox capacity on a bus whose limit is lower.
      *
      * @param start where the flow starts; the envelopes published from now on by default.
      * @return a flow of envelopes that ends when the topic closes.

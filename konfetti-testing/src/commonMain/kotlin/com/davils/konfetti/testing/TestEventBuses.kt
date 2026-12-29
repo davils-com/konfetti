@@ -28,8 +28,9 @@ private const val SEED: Long = 42
  * Builds a bus for tests: its envelope ids come from a [SequentialUuidV7Generator] and its randomness from a
  * [SeededEntropy], so ids, jitter and partitions repeat from run to run; [block] may override both.
  *
- * Pair it with a test scope and set [EventBusBuilder.timeSource] to the time source of its scheduler to run retries
- * and timeouts in virtual time.
+ * Pair it with a test scope: retries and handling timeouts then run in the virtual time of its scheduler. Set
+ * [EventBusBuilder.timeSource] to the time source of the scheduler to measure durations, such as the one of a
+ * delivery, in virtual time as well.
  *
  * @param scope the scope the bus runs in.
  * @param block declares the bus as [eventBus] does.

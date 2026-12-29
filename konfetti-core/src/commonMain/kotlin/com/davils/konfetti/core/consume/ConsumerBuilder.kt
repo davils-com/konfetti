@@ -29,7 +29,8 @@ import com.davils.kore.core.dsl.ValidatingBuilder
 import kotlin.time.Duration
 
 /**
- * Builds a consumer of one topic; every property starts from the consumer defaults of the bus.
+ * Builds a consumer of one topic; every property starts from the consumer defaults of the bus, except [concurrency],
+ * which starts at 1.
  *
  * A consumer declares exactly one handler with [handle] or [handleOnly], and any number of predicates with [where].
  *
