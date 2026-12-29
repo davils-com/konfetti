@@ -5,6 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.2 - 2026-12-29
+
+### Changed
+
+- **konfetti builds on Kore 3.5.0, Kreate 5.12.2 and the pipeline of kotlin-workflow 2.2.0.** The API is unchanged.
+  The JVM variants of every module now declare `org.gradle.jvm.version` 25, so Gradle refuses konfetti on an older JDK when
+  it resolves the dependencies and not at run time.
+
+### Fixed
+
+- **`eventBus { }` refuses invalid consumer defaults.** The mailbox capacity, the longest stall, the handling timeout
+  and the retry policy of the `consumerDefaults` block are checked against the limits of the bus when it is built, by
+  the rules a consumer is checked by, and an invalid one ends in a `ValidationException`. Until now such a bus was
+  built, and every `Topic.consume` on it returned `Consumption.Invalid`, unless the consumer replaced the setting. A bus
+  that only lowers `maximumMailboxCapacity` below the initial capacity of 64 is built as before, and its consumers set
+  a capacity of their own ([#3](https://github.com/davils-com/konfetti/issues/3)).
+- **The documentation says what konfetti does.** The KDoc of `Topic.events` names the `IllegalArgumentException` for
+  invalid consumer settings, that of `Emitter` when it is bound on a closed bus, that of `testEventBus` what its
+  time source measures, and that of `ConsumerBuilder` that `concurrency` always starts at 1
+  ([#4](https://github.com/davils-com/konfetti/issues/4)).
+
 ## 2.1.1 - 2026-12-11
 
 ### Changed
