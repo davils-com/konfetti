@@ -46,14 +46,20 @@ internal class BusLog(private val writer: LogWriter) {
 
     fun drained(result: DrainResult) {
         when (result) {
-            DrainResult.Completed -> writer.write(lifecycle, LogLevel.Info) { DRAINED }
-
-            is DrainResult.TimedOut -> writer.write(lifecycle, LogLevel.Warn) {
-                field(name = ABANDONED_KEY, value = result.abandoned)
-                DRAIN_TIMED_OUT
+            DrainResult.Completed -> {
+                writer.write(lifecycle, LogLevel.Info) { DRAINED }
             }
 
-            DrainResult.AlreadyClosed -> writer.write(lifecycle, LogLevel.Debug) { DRAIN_SKIPPED }
+            is DrainResult.TimedOut -> {
+                writer.write(lifecycle, LogLevel.Warn) {
+                    field(name = ABANDONED_KEY, value = result.abandoned)
+                    DRAIN_TIMED_OUT
+                }
+            }
+
+            DrainResult.AlreadyClosed -> {
+                writer.write(lifecycle, LogLevel.Debug) { DRAIN_SKIPPED }
+            }
         }
     }
 
